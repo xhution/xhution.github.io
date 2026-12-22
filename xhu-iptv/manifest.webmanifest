@@ -1,6 +1,6 @@
 {
-  "name": "XHU IPTV",
-  "short_name": "XHU IPTV",
+  "name": "xhu-iptv",
+  "short_name": "xhu-iptv",
   "description": "IPTV player with Xtream and M3U support",
   "start_url": "./",
   "display": "standalone",

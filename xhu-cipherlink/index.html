@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://cipherlink-p2p.joachim-kantola.chatgpt.site stun:; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>xhu-cipherlink — privat P2P-chatt</title>
+  <meta name="description" content="En serverlös, end-to-end-krypterad chatt direkt mellan två webbläsare.">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-title" content="xhu-cipherlink">
+  <link rel="icon" href="logo.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="xhu-cipherlink startsida">
+      <img class="brand-mark" src="logo.png" width="40" height="40" alt="">
+      <span><b>xhu-</b>cipherlink</span>
+    </a>
+    <div class="privacy-pill"><span></span> Ingen central meddelandeserver</div>
+  </header>
+
+  <main class="shell">
+    <section id="landingView" class="landing" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> Privat från första tecknet</p>
+        <h1 id="heroTitle">Bara du, din kontakt<br>och <em>ingen annan.</em></h1>
+        <p class="hero-lead">Meddelanden går direkt mellan era enheter och skyddas med ett extra lager end-to-end-kryptering. Inga konton. Ingen historik i molnet.</p>
+
+        <div class="actions">
+          <button id="createButton" class="button button-primary" type="button">
+            <span>Skapa privat chatt</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg>
+          </button>
+          <button id="joinButton" class="button button-secondary" type="button">Anslut med engångskod</button>
+        </div>
+
+        <label class="network-option">
+          <input id="stunToggle" type="checkbox" checked>
+          <span class="toggle" aria-hidden="true"></span>
+          <span><strong>Internetläge</strong><small>Använder Cloudflare STUN för att hitta en direkt väg. Själva chatten passerar inte Cloudflare.</small></span>
+        </label>
+      </div>
+
+      <div class="trust-panel" aria-label="Säkerhet i korthet">
+        <div class="orb" aria-hidden="true">
+          <div class="orb-ring ring-one"></div>
+          <div class="orb-ring ring-two"></div>
+          <img class="hero-mark" src="logo.png" alt="">
+        </div>
+        <div class="trust-grid">
+          <div><strong>AES‑256‑GCM</strong><span>Extra krypteringslager</span></div>
+          <div><strong>ECDH + HKDF</strong><span>Ny engångsnyckel varje gång</span></div>
+          <div><strong>0 byte</strong><span>Permanent meddelandelagring</span></div>
+          <div><strong>Verifieringskod</strong><span>Skydd mot mellanhand</span></div>
+        </div>
+        <p class="trust-note"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm0-9v5m0-8v.1"/></svg> För hög säkerhet: jämför alltid koden via telefon eller ansikte mot ansikte.</p>
+      </div>
+    </section>
+
+    <section id="setupView" class="setup-view hidden" aria-labelledby="setupTitle">
+      <button id="setupBack" class="back-button" type="button" aria-label="Tillbaka"><svg viewBox="0 0 20 20"><path d="m12.5 4-6 6 6 6"/></svg>Tillbaka</button>
+      <div class="setup-card">
+        <div class="step-kicker" id="stepKicker">STEG 1 AV 2</div>
+        <h2 id="setupTitle">Skapa en inbjudan</h2>
+        <p id="setupDescription">Skicka koden till personen du vill chatta med. Använd gärna en annan kanal än den ni ska prata om.</p>
+
+        <div id="createFlow" class="flow-panel hidden">
+          <label for="offerOutput">Din engångskod</label>
+          <div class="code-box">
+            <textarea id="offerOutput" class="short-code" readonly spellcheck="false" aria-label="Engångskod"></textarea>
+            <button id="copyOffer" class="copy-button" type="button"><svg viewBox="0 0 20 20"><path d="M7 6V4.5A1.5 1.5 0 0 1 8.5 3h7A1.5 1.5 0 0 1 17 4.5v7a1.5 1.5 0 0 1-1.5 1.5H14M4.5 7h7A1.5 1.5 0 0 1 13 8.5v7a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 3 15.5v-7A1.5 1.5 0 0 1 4.5 7Z"/></svg><span>Kopiera</span></button>
+          </div>
+          <button id="shareInvite" class="button button-secondary full share-button hidden" type="button">Dela inbjudan som länk</button>
+          <p id="createWaiting" class="waiting hidden"><span class="spinner"></span> Väntar säkert på den andra personen…</p>
+          <textarea id="answerInput" class="hidden" aria-hidden="true" tabindex="-1"></textarea>
+          <button id="applyAnswer" class="hidden" type="button" disabled aria-hidden="true">Slutför anslutningen</button>
+        </div>
+
+        <div id="joinFlow" class="flow-panel hidden">
+          <label for="offerInput">Engångskod</label>
+          <textarea id="offerInput" class="code-input short-code-input" placeholder="ABCDE-FGHJK" maxlength="11" spellcheck="false" autocapitalize="characters" autocomplete="off" autofocus></textarea>
+          <button id="makeAnswer" class="button button-primary full" type="button" disabled>Anslut säkert</button>
+          <p id="joinWaiting" class="waiting hidden"><span class="spinner"></span> Skapar den direkta krypterade kanalen…</p>
+          <div id="answerArea" class="hidden">
+            <div class="divider"><span>Skicka tillbaka till den som bjöd in</span></div>
+            <label for="answerOutput">Din svarskod</label>
+            <div class="code-box">
+              <textarea id="answerOutput" readonly spellcheck="false" aria-label="Svarskod"></textarea>
+              <button id="copyAnswer" class="copy-button" type="button"><svg viewBox="0 0 20 20"><path d="M7 6V4.5A1.5 1.5 0 0 1 8.5 3h7A1.5 1.5 0 0 1 17 4.5v7a1.5 1.5 0 0 1-1.5 1.5H14M4.5 7h7A1.5 1.5 0 0 1 13 8.5v7a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 3 15.5v-7A1.5 1.5 0 0 1 4.5 7Z"/></svg><span>Kopiera</span></button>
+            </div>
+            <p class="waiting"><span class="spinner"></span> Väntar på direktanslutning…</p>
+          </div>
+        </div>
+        <p id="setupError" class="error-message hidden" role="alert"></p>
+      </div>
+    </section>
+
+    <section id="verifyView" class="verify-view hidden" aria-labelledby="verifyTitle">
+      <div class="verify-card">
+        <div class="verify-icon"><svg viewBox="0 0 28 28"><path d="M14 2.5 24 6.6v7.6c0 6.1-4.2 11.2-10 13-5.8-1.8-10-6.9-10-13V6.6l10-4.1Z"/><path d="M10 14.2 12.8 17l5.8-6"/></svg></div>
+        <p class="eyebrow centered"><span></span> Direktanslutning upprättad</p>
+        <h2 id="verifyTitle">Kontrollera att det är rätt person</h2>
+        <p>Ni ska se exakt samma säkerhetskod. Jämför den via ett telefonsamtal eller ansikte mot ansikte — inte i en kanal som kan vara kapad.</p>
+        <div id="securityCode" class="security-code" aria-label="Säkerhetskod">•••• •••• •••• •••• •••• ••••</div>
+        <button id="confirmCode" class="button button-primary full" type="button">Koderna är identiska</button>
+        <p id="peerVerifyStatus" class="peer-status"><span class="spinner"></span> Väntar på att den andra personen bekräftar…</p>
+        <button id="cancelVerify" class="text-button danger" type="button">Koderna skiljer sig — avbryt</button>
+      </div>
+    </section>
+
+    <section id="chatView" class="chat-view hidden" aria-labelledby="chatTitle">
+      <aside class="chat-sidebar">
+        <a class="brand" href="#"><img class="brand-mark" src="logo.png" width="40" height="40" alt=""><span><b>xhu-</b>cipherlink</span></a>
+        <div class="session-card">
+          <div class="avatar"><span></span>P</div>
+          <div><strong>Privat kontakt</strong><span class="online"><i></i> Direktansluten</span></div>
+        </div>
+        <div class="security-summary">
+          <div><svg viewBox="0 0 20 20"><path d="M6.5 9V6.8a3.5 3.5 0 0 1 7 0V9M5 9h10v8H5V9Z"/></svg><span><strong>End-to-end-krypterad</strong>Nycklarna finns bara i era enheter</span></div>
+          <div><svg viewBox="0 0 20 20"><path d="M3 10h14M10 3v14"/></svg><span><strong>Flyktig session</strong>Allt försvinner när fliken stängs</span></div>
+        </div>
+        <button id="disconnectButton" class="disconnect-button" type="button"><svg viewBox="0 0 20 20"><path d="M8 3H4.5A1.5 1.5 0 0 0 3 4.5v11A1.5 1.5 0 0 0 4.5 17H8m4-4 3-3-3-3m3 3H7"/></svg>Avsluta session</button>
+      </aside>
+
+      <div class="chat-main">
+        <header class="chat-header">
+          <div>
+            <h2 id="chatTitle">Privat chatt</h2>
+            <span id="connectionDetail"><i></i> Säker direktkanal aktiv</span>
+          </div>
+          <div class="header-actions">
+            <label class="protected-toggle" title="Maskerar utkastet och rensar det när appen lämnar förgrunden">
+              <input id="protectedInputToggle" type="checkbox" checked>
+              <span aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M6.5 9V6.8a3.5 3.5 0 0 1 7 0V9M5 9h10v8H5V9Z"/></svg></span>
+              <strong>Skyddat skrivläge</strong>
+            </label>
+            <button id="endButton" class="end-button" type="button">Avsluta</button>
+            <button id="infoButton" class="icon-button" type="button" aria-label="Visa säkerhetsinformation"><svg viewBox="0 0 20 20"><path d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm0-9v5m0-8v.1"/></svg></button>
+          </div>
+        </header>
+        <div id="messages" class="messages" aria-live="polite">
+          <div class="session-start">
+            <span><svg viewBox="0 0 20 20"><path d="M6.5 9V6.8a3.5 3.5 0 0 1 7 0V9M5 9h10v8H5V9Z"/></svg></span>
+            <strong>Säker session startad</strong>
+            <p>Endast ni två kan läsa meddelandena. De sparas inte permanent.</p>
+          </div>
+        </div>
+        <form id="messageForm" class="composer">
+          <label class="sr-only" for="messageInput">Meddelande</label>
+          <textarea id="messageInput" class="protected-input" rows="1" maxlength="4000" placeholder="Skyddat utkast — tecknen maskeras…" required spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" data-lpignore="true"></textarea>
+          <button id="sendButton" type="submit" aria-label="Skicka meddelande"><svg viewBox="0 0 24 24"><path d="m21 3-8.3 18-2.2-7.5L3 11l18-8Zm-10.5 10.5L15 9"/></svg></button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="infoDialog">
+    <button id="closeInfo" class="dialog-close" type="button" aria-label="Stäng">×</button>
+    <p class="eyebrow"><span></span> Sessionssäkerhet</p>
+    <h2>Vad appen skyddar</h2>
+    <ul>
+      <li><strong>Innehåll:</strong> AES‑256‑GCM ovanpå WebRTC:s obligatoriska DTLS-kryptering.</li>
+      <li><strong>Identitet:</strong> den jämförda koden upptäcker en mellanhand.</li>
+      <li><strong>Historik:</strong> meddelanden och privata nycklar finns bara i minnet och försvinner när sessionen avslutas.</li>
+      <li><strong>Metadata:</strong> WebRTC-erbjudande och svar är åtkomliga i högst fem minuter och raderas direkt efter lyckad anslutning eller vid nästa rensning. Signaltjänsten får aldrig privata nycklar eller chattmeddelanden. STUN-tjänsten och den andra personen kan se din IP-adress vid direkt P2P.</li>
+      <li><strong>Skyddat skrivläge:</strong> utkastet maskeras visuellt, kopiering blockeras och texten rensas när fliken lämnar förgrunden. Det stoppar inte en keylogger, ett illvilligt tangentbord eller ett komprometterat operativsystem.</li>
+    </ul>
+    <p class="dialog-warning">Detta är en noggrant byggd prototyp, inte en oberoende säkerhetsgranskad produkt. Använd etablerade, granskade appar för livskritiska eller särskilt känsliga situationer.</p>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

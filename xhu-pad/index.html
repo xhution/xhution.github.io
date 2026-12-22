@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>xhu-pad – kodeditor</title>
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#0c0c0c;--fg:#fff;--mut:#a3a3a3;--bd:#2b2b2b;--acc:#bffb04;--onacc:#000;--link:#bffb04;--sel:#1a1a1a;--fs:14px;--lh:21px;--tc:#8a8a8a;--ts:#ffd08a;--tn:#ff9d76;--tk:#bffb04;--tf:#fff;--tp:#8fd3ff;--tv:#8fd3ff}
+:root[data-theme="light"]{color-scheme:light;--bg:#fff;--card:#f6f6f6;--fg:#0a0a0a;--mut:#5c5c5c;--bd:#d4d4d4;--link:#3f5400;--sel:#ececec;--tc:#6b6b6b;--ts:#8a4b00;--tn:#a63a00;--tk:#3f5400;--tf:#0a0a0a;--tp:#00588a;--tv:#00588a}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:15px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+button{font:inherit;color:inherit;background:transparent;border:1px solid transparent;border-radius:8px;padding:0 13px;min-height:42px;cursor:pointer;white-space:nowrap}
+button:focus-visible,.tab:focus-visible,input:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+#hd{display:flex;align-items:center;gap:12px;padding:10px 12px 8px;flex:none}
+#hd img{width:42px;height:42px;flex:none}#hd h1{margin:0 auto 0 0;font-size:22px;letter-spacing:-.02em}#hd h1 b{color:var(--link)}
+.pri{background:var(--acc);color:var(--onacc);font-weight:700}
+#tools{display:flex;gap:6px;padding:0 12px 10px;overflow-x:auto;flex:none;scrollbar-width:none}
+#tools button{border-color:var(--bd)}#tools button:hover{border-color:var(--link)}
+#tabs{display:flex;gap:4px;padding:0 12px;overflow-x:auto;flex:none;scrollbar-width:none}
+.tab{display:flex;align-items:center;padding-left:14px;border:1px solid var(--bd);border-bottom:0;border-radius:9px 9px 0 0;color:var(--mut);cursor:pointer;white-space:nowrap;flex:none}
+.tab.on{background:var(--card);color:var(--fg);box-shadow:inset 0 2px var(--link)}
+.tab button{padding:0;width:38px;min-height:40px;color:var(--mut);font-size:18px}.tab button:hover{color:var(--fg)}
+#ed{flex:1;display:flex;min-height:0;position:relative;background:var(--card);border-top:1px solid var(--bd)}
+#gut{overflow:hidden;color:var(--mut);opacity:.65;text-align:right;flex:none;width:4ch;box-sizing:content-box;padding:0 8px 0 6px;font:var(--fs)/var(--lh) ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;user-select:none}
+#nums{margin:0;padding:10px 0 60px;font:inherit}
+#wrap{flex:1;position:relative;min-width:0}
+#curline{display:none}
+#ta,#hl{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:10px 12px 40px;font:var(--fs)/var(--lh) ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;white-space:pre;tab-size:4;letter-spacing:0}
+#ta{border:0;outline:0;resize:none;background:transparent;color:transparent;caret-color:var(--link);overflow:auto}
+#ta::selection{background:rgba(191,251,4,.28)}
+#hl{overflow:hidden;pointer-events:none;color:var(--fg)}
+#hl .c{color:var(--tc)}#hl .s{color:var(--ts)}#hl .n{color:var(--tn)}#hl .k{color:var(--tk)}#hl .f{color:var(--tf)}#hl .p{color:var(--tp)}#hl .v{color:var(--tv)}
+#empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;background:var(--card);z-index:2;text-align:center;padding:20px}
+#st{display:flex;gap:16px;padding:7px 12px;border-top:1px solid var(--bd);color:var(--mut);font-size:13px;flex:none;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+#st .sp{flex:1}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
+#modal>div{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px;width:min(400px,100%);display:flex;flex-direction:column;gap:16px}
+#modal input{font:inherit;font-size:16px;padding:11px;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:8px;width:100%}
+#modal .r{display:flex;gap:8px;justify-content:flex-end}
+body.drop #ed{outline:2px dashed var(--link);outline-offset:-8px}
+</style>
+<link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-title" content="xhu-pad">
+</head>
+<body>
+<div id="hd"><img src="logo.png" width="42" height="42" alt=""><h1><b>xhu-</b>pad</h1><button id="bNew" class="pri">Ny fil</button></div>
+<div id="tools">
+  <button id="bOpen">Öppna</button>
+  <button id="bShare">Dela</button>
+  <button id="bCopy">Kopiera allt</button>
+  <button id="bDl">Ladda ner</button>
+  <button id="bRen">Byt namn</button>
+  <button id="bMinus" aria-label="Mindre text">A−</button>
+  <button id="bPlus" aria-label="Större text">A+</button>
+  <button id="bTheme">Ljust/mörkt</button>
+  <input id="fileIn" type="file" multiple hidden>
+</div>
+<div id="tabs"></div>
+<div id="ed">
+  <div id="gut"><pre id="nums">1</pre></div>
+  <div id="wrap"><div id="curline"></div><pre id="hl" aria-hidden="true"></pre><textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div>
+  <div id="empty"><div>Inga filer än. Skapa en ny eller öppna en från din enhet.</div><button id="bFirst" class="pri">Skapa första filen</button></div>
+</div>
+<div id="st"><span id="sPos">Rad 1, Kol 1</span><span id="sLen"></span><span id="sLang"></span><span class="sp"></span><span id="sSync">Ansluter…</span></div>
+<div id="modal"><div><span id="mT"></span><input id="mI"><div class="r"><button id="mC">Avbryt</button><button id="mO" class="pri">OK</button></div></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const hl = $("hl"), ta = $("ta"), numsEl = $("nums"), gut = $("gut"), cl = $("curline"), tabsEl = $("tabs");
+let db = null, files = [], cur = null, dirty = false, timer = null, lines = 0, fs = 14;
+const LANG = {js:"JavaScript",ts:"TypeScript",py:"Python",html:"HTML",css:"CSS",json:"JSON",md:"Markdown",java:"Java",c:"C",cpp:"C++",cs:"C#",rs:"Rust",go:"Go",php:"PHP",sql:"SQL",sh:"Shell",txt:"Ren text",ps1:"PowerShell",psm1:"PowerShell",kt:"Kotlin",rb:"Ruby",xml:"XML",yml:"YAML",yaml:"YAML"};
+const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} };
+
+/* ---------- modal ---------- */
+function ask(title, def, noInput, okLabel) {
+  return new Promise(res => {
+    $("mT").textContent = title; const i = $("mI");
+    i.style.display = noInput ? "none" : ""; i.value = def || "";
+    $("mO").textContent = okLabel || "OK";
+    $("modal").style.display = "flex"; if (!noInput) { i.focus(); i.select(); }
+    const done = v => { $("modal").style.display = "none"; $("mO").onclick = $("mC").onclick = i.onkeydown = null; res(v); };
+    $("mO").onclick = () => done(noInput ? true : i.value.trim() || null);
+    $("mC").onclick = () => done(null);
+    i.onkeydown = e => { if (e.key === "Enter") $("mO").click(); if (e.key === "Escape") $("mC").click(); };
+  });
+}
+
+/* ---------- editor mechanics ---------- */
+function updNums() {
+  const n = ta.value.split("\n").length;
+  if (n !== lines) { lines = n; numsEl.textContent = Array.from({length: n}, (_, i) => i + 1).join("\n"); gut.style.width = Math.max(3, String(n).length) + 1 + "ch"; }
+  $("sLen").textContent = "tecken: " + ta.value.length + "  rader: " + n; hlRender();
+}
+function updPos() {
+  const p = ta.selectionStart, v = ta.value.slice(0, p), ln = v.split("\n").length, col = p - v.lastIndexOf("\n");
+  const sel = ta.selectionEnd - p;
+  $("sPos").textContent = "Rad " + ln + ", Kol " + col + (sel ? " (" + sel + " markerade)" : "");
+  
+}
+const lh = () => Math.round(fs * 1.5);
+function setFont(n) {
+  fs = Math.max(10, Math.min(26, n)); store("kp-fs", fs);
+  document.documentElement.style.setProperty("--fs", fs + "px");
+  document.documentElement.style.setProperty("--lh", lh() + "px"); updPos();
+}
+ta.addEventListener("scroll", () => { hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft; numsEl.style.transform = "translateY(" + -ta.scrollTop + "px)"; });
+document.addEventListener("selectionchange", () => { if (document.activeElement === ta) updPos(); });
+ta.addEventListener("input", () => { updNums(); updPos(); markDirty(); });
+function ins(t) { ta.focus(); if (!document.execCommand("insertText", false, t)) ta.setRangeText(t, ta.selectionStart, ta.selectionEnd, "end"); }
+function reindent(shift) {
+  const s = ta.selectionStart, e = ta.selectionEnd, v = ta.value, ls = v.lastIndexOf("\n", s - 1) + 1;
+  let le = v.indexOf("\n", e); if (le < 0) le = v.length;
+  const out = v.slice(ls, le).split("\n").map(l => shift ? l.replace(/^( {1,4}|\t)/, "") : "    " + l).join("\n");
+  ta.setSelectionRange(ls, le); ins(out); ta.setSelectionRange(ls, ls + out.length);
+}
+ta.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); flush(); return; }
+  if (e.key === "Tab") {
+    e.preventDefault();
+    const multi = ta.value.slice(ta.selectionStart, ta.selectionEnd).includes("\n");
+    if (e.shiftKey || multi) reindent(e.shiftKey); else ins("    ");
+  } else if (e.key === "Enter" && ta.selectionStart === ta.selectionEnd && !e.ctrlKey && !e.metaKey) {
+    e.preventDefault();
+    const v = ta.value, s = ta.selectionStart, ls = v.lastIndexOf("\n", s - 1) + 1;
+    const ind = /^[ \t]*/.exec(v.slice(ls, s))[0], pv = v[s - 1], nx = v[s];
+    const open = pv && "{([".includes(pv), pair = open && nx && "})]".includes(nx);
+    ins("\n" + ind + (open ? "    " : "") + (pair ? "\n" + ind : ""));
+    if (pair) ta.setSelectionRange(ta.selectionStart - ind.length - 1, ta.selectionStart - ind.length - 1);
+  }
+});
+
+/* ---------- local files (saved in this browser) ---------- */
+const LS = "xhupad-files", LSCUR = "xhupad-current", MAXFILE = 1500000;
+const newId = () => "p-" + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join("");
+function saveLocal() {
+  try { localStorage.setItem(LS, JSON.stringify(files)); localStorage.setItem(LSCUR, cur || ""); return true; }
+  catch (e) { setSync("Kunde inte spara – lagringen är full. Ladda ner filen."); return false; }
+}
+function loadLocal() {
+  try { const v = JSON.parse(localStorage.getItem(LS) || "[]"); return Array.isArray(v) ? v.filter(f => f && typeof f.id === "string" && typeof f.text === "string") : []; }
+  catch (e) { return []; }
+}
+function freeName(name) {
+  if (!files.some(f => f.name === name)) return name;
+  const i = name.lastIndexOf("."), base = i > 0 ? name.slice(0, i) : name, ext = i > 0 ? name.slice(i) : "";
+  let n = 2; while (files.some(f => f.name === base + "-" + n + ext)) n++;
+  return base + "-" + n + ext;
+}
+function showLocal() {
+  const f = files.find(x => x.id === cur) || files[files.length - 1]; cur = f ? f.id : null;
+  ta.value = f ? f.text : ""; ta.scrollTop = ta.scrollLeft = 0; dirty = false;
+  $("empty").style.display = f ? "none" : "flex"; renderTabs(); updNums(); updPos();
+  const on = tabsEl.querySelector(".on"); if (on) on.scrollIntoView({block: "nearest", inline: "nearest"});
+}
+function addLocal(name, text) {
+  const f = {id: newId(), name: freeName(name), text: text || "", added: Date.now()};
+  files.push(f); cur = f.id; showLocal(); if (saveLocal()) setSync("Sparad på enheten");
+}
+async function openFiles(list) {
+  if (db) { setSync("Öppna fungerar bara i den lokala versionen"); return; }
+  await flush();
+  for (const f of list) {
+    if (f.size > MAXFILE) { setSync(f.name + " är för stor (max 1,5 MB)"); continue; }
+    const t = await f.text(); if (t.includes("\0")) { setSync(f.name + " är ingen textfil"); continue; }
+    addLocal(f.name, t.replace(/\r\n?/g, "\n"));
+  }
+}
+/* A share link carries the text itself after #, which browsers never send to the server. */
+const b64 = b => { let s = ""; b.forEach(x => s += String.fromCharCode(x)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const unb64 = t => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+async function pack(o) {
+  const r = new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream("deflate-raw")));
+  return b64(new Uint8Array(await r.arrayBuffer()));
+}
+async function unpack(t) {
+  const rd = new Blob([unb64(t)]).stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader(), parts = []; let n = 0;
+  for (;;) { const {done, value} = await rd.read(); if (done) break; n += value.length; if (n > MAXFILE) { rd.cancel(); throw new Error("too big"); } parts.push(value); }
+  return JSON.parse(await new Blob(parts).text());
+}
+async function shareLocal() {
+  const f = files.find(x => x.id === cur); if (!f) return; await flush();
+  let url = ""; try { url = location.origin + location.pathname + "#fil=" + await pack({n: f.name, t: f.text}); } catch (e) {}
+  if (!url || url.length > 16000) { setSync("Filen är för stor för en länk – ladda ner och skicka den"); return; }
+  if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { await navigator.share({title: f.name, url}); return; } catch (e) { if (e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(url); setSync("Länk kopierad. Den innehåller en kopia av filen."); } catch (e) { await ask("Kopiera länken", url, false, "Klar"); }
+}
+async function importShared() {
+  const m = /^#fil=([\w-]+)$/.exec(location.hash); if (!m) return false;
+  history.replaceState(null, "", location.pathname + location.search);
+  try {
+    const o = await unpack(m[1]); if (typeof o.t !== "string") throw new Error();
+    const name = String(o.n || "delad.txt").slice(0, 80);
+    if (await ask("Öppna den delade filen " + name + "?", "", true, "Öppna")) addLocal(name, o.t);
+  } catch (e) { setSync("Länken gick inte att öppna"); }
+  return true;
+}
+
+/* ---------- sync ---------- */
+let uid = null, unsub = null, watched = null, got = false, first = true, pending = null, texts = {};
+const BASE = "https://claude.ai/artifact/FRgZEDHptgQpnTkS1pN2h3#";
+const mineDoc = id => db.doc("data/users/" + uid + "/pads/" + id);
+const hashId = () => { const h = (location.hash || "").slice(1).toLowerCase(); return /^p-[a-z0-9]{8}$/.test(h) ? h : null; };
+function setSync(t) { $("sSync").textContent = t; }
+function markDirty() { dirty = true; setSync("Redigerar…"); clearTimeout(timer); timer = setTimeout(flush, 350); }
+async function flush() {
+  clearTimeout(timer); if (!dirty) return; dirty = false;
+  if (!cur) return;
+  if (!db) { const f = files.find(x => x.id === cur); if (f) { f.text = ta.value; if (saveLocal()) setSync("Sparad på enheten"); } return; }
+  const id = cur, text = ta.value; setSync("Sparar…");
+  try { await db.doc("pads/" + id).update({text, updated: Date.now()}); texts[id] = text; if (!dirty) setSync("Synkad"); }
+  catch (e) { setSync("Kunde inte spara: " + (e.code || e.message)); }
+}
+function applyRemote(text) {
+  if (dirty || ta.value === text) return;
+  const old = ta.value; let p = 0;
+  while (p < old.length && p < text.length && old[p] === text[p]) p++;
+  let s = 0;
+  while (s < old.length - p && s < text.length - p && old[old.length - 1 - s] === text[text.length - 1 - s]) s++;
+  const f = pos => pos <= p ? pos : pos >= old.length - s ? pos + text.length - old.length : p;
+  const a = f(ta.selectionStart), b = f(ta.selectionEnd), st = ta.scrollTop;
+  ta.value = text; ta.setSelectionRange(a, b); ta.scrollTop = st; updNums(); updPos();
+}
+function watch(id) {
+  if (id === watched) return;
+  if (unsub) { unsub(); unsub = null; }
+  watched = id; got = false; dirty = false; ta.value = texts[id] || ""; updNums(); updPos();
+  if (!id || !db) return;
+  unsub = db.doc("pads/" + id).onSnapshot(s => {
+    if (id !== cur) return;
+    if (!s.exists) { setSync("Filen finns inte (fel länk?)"); return; }
+    const d = s.data(), text = d.text || ""; texts[id] = text;
+    if (!got) { got = true; if (!dirty) { ta.value = text; updNums(); updPos(); } } else applyRemote(text);
+    const f = files.find(x => x.id === id);
+    if (f && d.name && f.name !== d.name) mineDoc(id).update({name: d.name}).catch(() => {});
+    if (!dirty) setSync("Synkad");
+  }, e => setSync("Fel: " + (e.code || e.message)));
+}
+function onMine(snap) {
+  files = snap.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (a.added || 0) - (b.added || 0));
+  if (pending && files.some(f => f.id === pending)) pending = null;
+  if (first) {
+    first = false; const h = hashId();
+    if (h) { cur = h; if (!files.some(f => f.id === h)) { pending = h; mineDoc(h).set({name: "Delad fil", added: Date.now()}).catch(() => {}); } }
+  }
+  if (cur !== pending && !files.some(f => f.id === cur)) cur = files.length ? files[0].id : null;
+  $("empty").style.display = files.length || pending ? "none" : "flex";
+  renderTabs(); watch(cur);
+}
+function renderTabs() {
+  tabsEl.textContent = "";
+  files.forEach(f => {
+    const t = document.createElement("div"); t.className = "tab" + (f.id === cur ? " on" : ""); t.dataset.id = f.id;
+    const n = document.createElement("span"); n.textContent = f.name || "namnlös";
+    const x = document.createElement("button"); x.textContent = "×"; x.setAttribute("aria-label", "Ta bort " + f.name); x.dataset.del = f.id;
+    t.append(n, x); tabsEl.append(t);
+  });
+  const f = files.find(x => x.id === cur), ext = f && (f.name || "").split(".").pop().toLowerCase();
+  $("sLang").textContent = LANG[ext] || "Ren text"; hlRender();
+}
+async function select(id) {
+  if (id === cur) return; await flush(); cur = id; if (!db) { showLocal(); saveLocal(); return; } renderTabs(); watch(id); ta.focus();
+}
+tabsEl.addEventListener("click", async e => {
+  const d = e.target.dataset.del;
+  if (d && !db) {
+    const f = files.find(x => x.id === d);
+    if (f && await ask("Ta bort " + f.name + "? Det går inte att ångra.", "", true, "Ta bort")) { await flush(); files = files.filter(x => x.id !== d); showLocal(); saveLocal(); }
+    return;
+  }
+  if (d) { if (await ask("Ta bort från din lista? Vännerna behåller filen.", "", true, "Ta bort") && db && uid) mineDoc(d).delete().catch(() => {}); return; }
+  const t = e.target.closest(".tab"); if (t) select(t.dataset.id);
+});
+tabsEl.addEventListener("dblclick", e => { if (e.target.closest(".tab")) rename(); });
+async function newFile() {
+  const name = await ask("Filnamn", "fil" + (files.length + 1) + ".js"); if (!name) return;
+  await flush(); if (!db) { addLocal(name, ""); ta.focus(); return; } const id = "p-" + (Math.random().toString(36) + "00000000").slice(2, 10);
+  pending = id; cur = id; watch(id);
+  try { await db.doc("pads/" + id).set({name, text: "", created: Date.now()}); await mineDoc(id).set({name, added: Date.now()}); ta.focus(); }
+  catch (e) { setSync("Kunde inte skapa: " + (e.code || e.message)); }
+}
+async function rename() {
+  const f = files.find(x => x.id === cur); if (!f) return;
+  const name = await ask("Nytt namn", f.name); if (!name || name === f.name) return;
+  if (!db) { f.name = freeName(name); renderTabs(); if (saveLocal()) setSync("Sparad på enheten"); return; }
+  db.doc("pads/" + cur).update({name}).catch(() => {}); mineDoc(cur).update({name}).catch(() => {});
+}
+async function share() {
+  if (!db) return shareLocal();
+  if (!cur) return;
+  const v = await ask("Skicka länken till din vän – de som har den kan redigera filen live", BASE + cur, false, "Kopiera");
+  if (v) { try { await navigator.clipboard.writeText(v); setSync("Länk kopierad"); } catch (e) {} }
+}
+$("bNew").onclick = $("bFirst").onclick = newFile; $("bRen").onclick = rename; $("bCopy").onclick = async () => { try { await navigator.clipboard.writeText(ta.value); setSync("Kopierad"); } catch (e) { ta.select(); document.execCommand("copy"); } }; $("bShare").onclick = share;
+$("bPlus").onclick = () => setFont(fs + 1); $("bMinus").onclick = () => setFont(fs - 1);
+$("bTheme").onclick = () => {
+  const r = document.documentElement, dark = r.dataset.theme !== "light";
+  r.dataset.theme = dark ? "light" : "dark"; store("kp-th", r.dataset.theme);
+};
+$("bDl").onclick = async () => {
+  const f = files.find(x => x.id === cur); if (!f) return;
+  if (!window.claude) {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ta.value], {type: "text/plain;charset=utf-8"}));
+    a.download = f.name || "fil.txt"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); setSync("Nedladdad"); return;
+  }
+  try { const dl = await window.claude.use("downloads"); if (dl) await dl.save({filename: f.name || "fil.txt", data: ta.value}); } catch (e) {}
+};
+
+$("bOpen").onclick = () => $("fileIn").click();
+$("fileIn").onchange = async e => { await openFiles([...e.target.files]); e.target.value = ""; };
+addEventListener("dragover", e => { e.preventDefault(); document.body.classList.add("drop"); });
+addEventListener("dragleave", e => { if (!e.relatedTarget) document.body.classList.remove("drop"); });
+addEventListener("drop", e => { e.preventDefault(); document.body.classList.remove("drop"); if (e.dataTransfer.files.length) openFiles([...e.dataTransfer.files]); });
+addEventListener("pagehide", () => { if (!db) flush(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && !db) flush(); });
+// Another tab of the same browser changed the files: take over its version instead of overwriting it later.
+addEventListener("storage", e => { if (db || e.key !== LS || dirty) return; files = loadLocal(); showLocal(); });
+addEventListener("hashchange", () => { if (!db) importShared(); });
+
+/* ---------- syntax highlighting ---------- */
+const ESC = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const W = s => new Set(s.split(" "));
+const NEVER = /(?!)/, NUM = /\b(?:0x[\da-fA-F]+|\d+\.?\d*)/;
+const cJS = /\/\/.*|\/\*[\s\S]*?(?:\*\/|$)/, cHash = /#.*/, cSql = /--.*|\/\*[\s\S]*?(?:\*\/|$)/, cCss = /\/\*[\s\S]*?(?:\*\/|$)/, cHtml = /<!--[\s\S]*?(?:-->|$)/;
+const sQ = /"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?/;
+const sJS = /`(?:\\[\s\S]|[^`\\])*(?:`|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?/;
+const sPy = /"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?/;
+const mk = (o, fl) => { o.re = new RegExp([o.c, o.s, o.x, o.n, o.w || /[A-Za-z_$][\w$]*/].map(r => "(" + (r || NEVER).source + ")").join("|"), fl || "g"); o.k = o.k || new Set(); return o; };
+const CFG = {
+  js: mk({c: cJS, s: sJS, n: NUM, k: W("var let const function return if else for while do switch case break continue new class extends import export from default async await try catch finally throw typeof instanceof in of this null undefined true false void yield static super interface type enum implements public private protected readonly")}),
+  cl: mk({c: cJS, s: sJS, n: NUM, k: W("int long short char float double void bool boolean string if else for while do switch case break continue return class struct enum interface public private protected static const final new null nil true false this using namespace include fn let mut impl pub use match func package import var val fun try catch throw throws finally extends implements abstract override")}),
+  py: mk({c: cHash, s: sPy, n: NUM, k: W("def class return if elif else for while in not and or is import from as with try except finally raise pass break continue lambda None True False yield global nonlocal async await self")}),
+  sh: mk({c: cHash, s: sQ, n: NUM, k: W("if then else elif fi for do done while case esac function echo cd export in")}),
+  yml: mk({c: cHash, s: sQ, n: NUM, k: W("true false null yes no"), nf: 1}),
+  css: mk({c: cCss, s: sQ, x: /#[\da-fA-F]{3,8}\b|@[\w-]+/, xc: "k", n: NUM}),
+  html: mk({c: cHtml, s: sQ, x: /<\/?[A-Za-z][\w-]*|\/?>/, xc: "k", nf: 1}),
+  json: mk({s: sQ, n: NUM, k: W("true false null"), json: 1, nf: 1}),
+  md: mk({s: /`[^`\n]*`?/, x: /^#{1,6} .*/, xc: "k", nf: 1}, "gm"),
+  ps: mk({c: /<#[\s\S]*?(?:#>|$)|#.*/, s: sQ, x: /\$\{[^}]*\}|\$[\w:]+|-[A-Za-z]+\b/, xf: t => t[0] === "$" ? "v" : "p", n: NUM, w: /[A-Za-z_]\w*(?:-[A-Za-z_]\w*)*/, ci: 1, nf: 1, k: W("if else elseif foreach for while do switch function return param try catch finally throw in begin process end break continue exit class using")}),
+  sql: mk({c: cSql, s: /'(?:''|[^'])*'?/, n: NUM, ci: 1, nf: 1, k: W("select from where insert into values update set delete create table drop alter index join left right inner outer on and or not null as order by group having limit distinct union primary key foreign references count sum avg min max like in is asc desc case when then else end")})
+};
+const EXT = {js: "js", jsx: "js", mjs: "js", ts: "js", tsx: "js", py: "py", java: "cl", c: "cl", h: "cl", cpp: "cl", hpp: "cl", cs: "cl", go: "cl", rs: "cl", kt: "cl", php: "cl", swift: "cl", css: "css", html: "html", htm: "html", xml: "html", svg: "html", json: "json", md: "md", sql: "sql", ps1: "ps", psm1: "ps", sh: "sh", bash: "sh", yml: "yml", yaml: "yml"};
+function hlRender() {
+  const f = files.find(x => x.id === cur), ext = ((f && f.name) || "").split(".").pop().toLowerCase();
+  const cfg = CFG[EXT[ext]], t = ta.value;
+  if (!cfg || t.length > 200000) { hl.textContent = t + "\n"; return; }
+  const re = cfg.re; re.lastIndex = 0; let out = "", i = 0, m;
+  while ((m = re.exec(t))) {
+    if (m[0] === "") { re.lastIndex++; continue; }
+    out += ESC(t.slice(i, m.index)); let cls = null;
+    if (m[1]) cls = "c";
+    else if (m[2]) { cls = "s"; if (cfg.json && /^\s*:/.test(t.slice(re.lastIndex, re.lastIndex + 20))) cls = "p"; }
+    else if (m[3]) cls = cfg.xf ? cfg.xf(m[0]) : cfg.xc;
+    else if (m[4]) cls = "n";
+    else { const w = cfg.ci ? m[0].toLowerCase() : m[0]; cls = cfg.k.has(w) ? "k" : (!cfg.nf && t[re.lastIndex] === "(") ? "f" : null; }
+    const e = ESC(m[0]); out += cls ? '<span class="' + cls + '">' + e + "</span>" : e; i = re.lastIndex;
+  }
+  hl.innerHTML = out + ESC(t.slice(i)) + "\n";
+  hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft;
+}
+
+/* ---------- start ---------- */
+(async function init() {
+  const th = store("kp-th"); if (th) document.documentElement.dataset.theme = th;
+  setFont(parseInt(store("kp-fs")) || (matchMedia("(pointer:coarse)").matches ? 16 : 14)); updNums(); updPos();
+  const to = setTimeout(offline, 10000);
+  try { const c = window.claude; db = c ? await c.use("db") : null; const u = c ? await c.use("user") : null; uid = u ? await u.id() : null; } catch (e) { db = null; }
+  clearTimeout(to);
+  if (!db || !uid) { db = null; return offline(); }
+  db.collection("data/users/" + uid + "/pads").onSnapshot(onMine, e => setSync("Fel: " + (e.code || e.message)));
+})();
+function offline() {
+  if (db) return; files = loadLocal();
+  try { cur = localStorage.getItem(LSCUR) || null; } catch (e) {}
+  if (!files.length && !/^#fil=/.test(location.hash)) addLocal("anteckning.txt", ""); else showLocal();
+  setSync("Sparas på enheten"); importShared();
+}
+</script>
+</body>
+</html>

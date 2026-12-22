@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>xhu-mouse-ctrl</title>
+  <link rel="icon" href="logo.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand"><img class="brand-mark" src="logo.png" width="44" height="44" alt=""><div><strong><b>xhu-</b>mouse-ctrl</strong><small>Musprofiler och mätning</small></div></div>
+      <div class="header-actions"><span class="status-pill" id="deviceStatus"><i></i><span>Demoläge</span></span><button class="connect-button" id="connectButton">Anslut mus</button></div>
+    </header>
+
+    <section class="intro">
+        <div><label class="eyebrow" for="profileSelect">ZOWIE EC2-CW · AKTIV PROFIL</label><select id="profileSelect"><option value="profile1">PROFIL 01</option><option value="profile2">PROFIL 02</option><option value="profile3">PROFIL 03</option></select><h1>Exakta EC2-CW-inställningar.</h1></div>
+      <p id="modeDescription">EC2-CW ändras med knapparna på undersidan. Välj samma LED-läge här för att synkronisera din lokala profil.</p>
+    </section>
+
+    <div class="notice" id="protocolNotice"><span>i</span><p><strong>Lokala profilvärden – inte avlästa från musen</strong> Kontrollerna nedan visar värden som sparats i xhu-mouse-ctrl. En modelladapter krävs för att läsa musens interna minne.</p></div>
+
+    <div class="dashboard">
+      <div class="column">
+        <section class="panel">
+            <div class="panel-heading"><div><p class="label">RESOLUTION <span class="source-badge">LOKAL PROFIL</span></p><h2>DPI-knapp 6 · välj lysande färg</h2></div><span class="value-muted" id="dpiValue">800 DPI</span></div>
+          <div class="segmented four dpi-grid" data-setting="dpi"><button data-value="400"><i class="dpi-red"></i>400</button><button class="active" data-value="800"><i class="dpi-pink"></i>800</button><button data-value="1600"><i class="dpi-blue"></i>1600</button><button data-value="3200"><i class="dpi-green"></i>3200</button></div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading"><div><p class="label">LYFTAVSTÅND <span class="source-badge">LOKAL PROFIL</span></p><h2>ZOWIE LOD-läge</h2></div><span class="value-muted" id="lodValue">Medel</span></div>
+          <div class="segmented three" data-setting="lod"><button data-value="low">Låg · 4+1</button><button class="active" data-value="medium">Medel · 5+1</button><button data-value="high">Hög · 4+1+2</button></div>
+        </section>
+
+          <section class="panel feature-panel">
+            <p class="label">SÅ ÄNDRAS LOD PÅ MUSEN</p>
+            <div class="hardware-guide"><p><strong>Trådlöst:</strong> stäng av musen, håll knappkombinationen och slå på den.</p><p><strong>Med kabel:</strong> koppla ur musen, håll knappkombinationen och anslut kabeln.</p><small>1 = vänsterklick · 2 = högerklick · 4/5 = sidoknappar</small></div>
+          <button class="advanced" id="advancedButton" aria-expanded="false">AVANCERAT <span>⌄</span></button>
+          <div class="advanced-content" id="advancedContent" hidden><dl id="deviceDetails"><dt>WebHID</dt><dd>Väntar på anslutning</dd></dl><div class="diagnostic-actions"><button class="secondary-button" id="readHidButton">Läs deklarerade HID-rapporter</button><button class="secondary-button" id="copyDiagnostics">Kopiera resultat</button></div><pre id="hidReadout">Ingen råavläsning utförd.</pre><p class="read-safety">Skrivskyddat läge: inga output reports eller feature reports skickas till musen.</p></div>
+        </section>
+      </div>
+
+      <div class="column">
+        <section class="panel">
+            <div class="panel-heading"><div><p class="label">RAPPORTFREKVENS <span class="source-badge">LOKAL PROFIL</span></p><h2>Knapp 7 på undersidan</h2></div><span class="value-muted" id="rateValue">1 000 Hz</span></div>
+          <div class="three segmented" data-setting="rate"><button data-value="125">125 Hz</button><button data-value="500">500 Hz</button><button class="active" data-value="1000">1000 Hz</button></div>
+        </section>
+
+          <section class="panel">
+          <p class="label">KLICKRESPONSTID <span class="source-badge">LOKAL PROFIL</span></p>
+          <div class="sub-label">Välj läget som ställdes in när musen startades</div>
+          <div class="segmented two" data-setting="clickResponse"><button data-value="fast">Snabb · håll knapp 4</button><button class="active" data-value="normal">Normal · håll knapp 5</button></div>
+        </section>
+
+        <section class="panel">
+          <p class="label">TRÅDLÖS MOTTAGARE</p>
+          <div class="receiver-status"><span><i class="white"></i>Fast vitt · viloläge</span><span><i class="dim"></i>Dämpat vitt · normal drift</span><span><i class="amber"></i>Blinkande orange · svag signal</span></div>
+        </section>
+
+        <section class="panel measurement-panel">
+          <div class="measurement-title"><div><p class="label">WINDOWS RAW INPUT</p><h2>Uppmätta värden</h2></div><span class="native-status" id="nativeStatus"><i></i>Söker mätare</span></div>
+          <p class="native-help">Mätningen kräver xhu-mouse-ctrl på Windows-datorn. Starta <strong>Start Mouse Ctrl.cmd</strong> där, så visas uppmätt rapportfrekvens och DPI här. Profilerna fungerar ändå.</p>
+          <div class="measurement-grid">
+            <div><small>Rapportfrekvens</small><strong id="measuredHz">Rör musen</strong><span id="measuredHzDetail">Väntar på datapaket</span></div>
+            <div><small>Kalibrerad DPI</small><strong id="measuredDpi">Inte mätt</strong><span id="measuredDpiDetail">10 cm kalibrering</span></div>
+          </div>
+          <div class="quality-grid">
+            <div><span>Stabilitet</span><strong id="pollingStability">–</strong></div><div><span>Jitter</span><strong id="pollingJitter">–</strong></div><div><span>Sena paket</span><strong id="latePackets">–</strong></div><div><span>Rörelsepaket</span><strong id="movementPackets">0</strong></div>
+          </div>
+          <details class="raw-statistics"><summary>Fler Raw Input-värden</summary><dl><dt>Intervall min / p95 / max</dt><dd id="intervalRange">–</dd><dt>Klick vänster / höger / mitten</dt><dd id="clickCounts">0 / 0 / 0</dd><dt>Sidoknappar 4 / 5</dt><dd id="sideClickCounts">0 / 0</dd><dt>Hjulsteg</dt><dd id="wheelTicks">0</dd><dt>Största rörelsepaket</dt><dd id="maxDelta">0 punkter</dd></dl></details>
+          <div class="calibration-box">
+            <p id="calibrationInstruction">Placera musen vid början av en uppmätt 10 cm rak linje.</p>
+            <button class="measure-button" id="calibrationButton">Starta 10 cm-mätning</button>
+          </div>
+          <p class="measurement-note">Rapportfrekvens mäts live när musen rör sig. DPI beräknas från råa sensorpunkter över exakt 10 cm.</p>
+        </section>
+
+        <section class="panel actions-panel">
+          <p class="label">PROFILVERKTYG</p><div class="action-grid"><button id="resetButton">Återställ</button><button id="importButton">Importera</button><button class="primary" id="exportButton">Exportera</button></div><input id="importFile" type="file" accept="application/json,.json" hidden>
+        </section>
+      </div>
+    </div>
+    <footer><span>Inställningarna stannar på din dator</span><span>WebHID • Edge / Chrome</span><span id="saveStatus">Sparad lokalt</span></footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
