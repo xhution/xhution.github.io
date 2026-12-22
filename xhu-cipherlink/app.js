@@ -101,7 +101,11 @@ function attachChannel(channel) {
   channel.addEventListener('close', () => {
     if (state.channel === channel && !state.closingIntentionally) failClosed('Den andra personen lämnade sessionen.');
   });
-  channel.addEventListener('error', () => { if (state.channel === channel) failClosed('Ett fel uppstod i den säkra datakanalen.'); });
+  channel.addEventListener('error', event => {
+    // SCTP cause 12 means that the other side closed on purpose, which is not a fault.
+    const left = event.error?.sctpCauseCode === 12;
+    if (state.channel === channel) failClosed(left ? 'Den andra personen lämnade sessionen.' : 'Ett fel uppstod i den säkra datakanalen.');
+  });
 }
 
 async function waitForIceGathering(peer, timeoutMs = 12_000) {
@@ -195,6 +199,7 @@ async function makeAnswer() {
       method: 'POST',
       body: JSON.stringify({ action: 'answer', code: roomCode, joinToken: room.joinToken, answer: answerSignal })
     });
+    failIfNotConnected(state.peer);
     elements.stepKicker.textContent = 'SVARET SKICKAT AUTOMATISKT';
     elements.setupTitle.textContent = 'Ansluter direkt…';
     elements.setupDescription.textContent = 'Stanna på den här sidan. Den andra enheten hämtar svaret automatiskt.';
@@ -219,6 +224,7 @@ async function pollForAnswer(roomCode, ownerToken, signal) {
         const answer = decodeSignal(result.answer, 'answer');
         state.session = await deriveSession(state.identity, answer.publicKey, state.role);
         await state.peer.setRemoteDescription({ type: 'answer', sdp: answer.sdp });
+        failIfNotConnected(state.peer);
         await fetch(`${SIGNAL_API}?code=${encodeURIComponent(roomCode)}`, {
           method: 'DELETE',
           headers: { Authorization: `Bearer ${ownerToken}` }
@@ -427,7 +433,7 @@ function addMessage(text, mine, sentAt, deliveryText = '') {
 
 function handleConnectionState() {
   if (!state.peer || state.closingIntentionally) return;
-  if (['failed', 'closed'].includes(state.peer.connectionState)) failClosed('Den direkta anslutningen stängdes.');
+  if (['failed', 'closed'].includes(state.peer.connectionState)) { failClosed('Den direkta anslutningen stängdes.'); return; }
   if (state.peer.connectionState === 'disconnected') toast('Anslutningen är tillfälligt avbruten…');
 }
 
@@ -510,6 +516,13 @@ async function shareInvite() {
   }
   try { await navigator.clipboard.writeText(url); toast('Länken är kopierad.'); }
   catch { toast('Kunde inte dela. Skicka koden i stället.'); }
+}
+
+// Without this the page could wait forever when two networks cannot reach each other.
+function failIfNotConnected(peer) {
+  setTimeout(() => {
+    if (state.peer === peer && state.channel?.readyState !== 'open') failClosed('Enheterna hittade ingen direkt väg till varandra. Skapa en ny inbjudan och försök igen, gärna på samma Wi-Fi.');
+  }, 30_000);
 }
 
 function resizeComposer() {
