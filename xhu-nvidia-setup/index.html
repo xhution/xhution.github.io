@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Windows-program som installerar NVIDIA-drivrutinen utan extrapaket och ställer in kortet för spel.">
+<title>xhu-nvidia-setup</title>
+<link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--line:#262626;--panel:#0b0b0b;--text:#f6f6f6;--dim:#a6a6a6;--lime:#bffb04}
+*{box-sizing:border-box}html{background:#000;color-scheme:dark}
+body{margin:0;color:var(--text);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+main{width:min(960px,100% - 32px);margin:auto;padding:24px 0 48px}
+header{display:flex;align-items:center;gap:14px}header img{display:block}
+h1{font-size:26px;margin:0;letter-spacing:-.02em}h1 b{color:var(--lime);font-weight:inherit}
+h2{font-size:24px;letter-spacing:-.02em;margin:36px 0 10px}
+.lead{font-size:20px;margin:28px 0 20px;max-width:46ch}
+.get{display:inline-block;background:var(--lime);color:#000;font-weight:700;font-size:18px;text-decoration:none;padding:13px 24px;border-radius:9px}
+.get:hover{background:#d4ff4d}:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.small{color:var(--dim);font-size:14px;margin:10px 0 0;max-width:70ch;overflow-wrap:anywhere}
+figure{margin:28px 0 0}figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px}
+dl{margin:0;display:grid;grid-template-columns:200px 1fr}
+dt,dd{margin:0;padding:12px 0;border-top:1px solid var(--line)}dt{font-weight:600}dd{color:var(--dim)}
+li{margin:6px 0;max-width:68ch}ul,ol{padding-left:22px;margin:0}
+@media(max-width:600px){dl{grid-template-columns:1fr}dd{border:0;padding-top:0}dt{padding-bottom:2px}.get{display:block;text-align:center}}
+</style>
+</head>
+<body><main>
+<header><img src="logo.png" width="52" height="52" alt=""><h1><b>xhu-</b>nvidia-setup</h1></header>
+
+<p class="lead">Installerar NVIDIA-drivrutinen utan extrapaket och ställer in kortet för spel.</p>
+<a class="get" href="XHU-NVIDIA-Setup.exe" download>Ladda ner för Windows</a>
+<p class="small">Version 2.0, 0,4 MB. Kräver Windows 10 eller 11 (64-bit), ett NVIDIA-kort och administratörsbehörighet.</p>
+
+<figure><img src="skarmbild.png" width="1040" height="690" alt="Programmet med statuskort, knappar och logg"><figcaption class="small">Skärmbild med exempeldata.</figcaption></figure>
+
+<h2>Vad den gör</h2>
+<dl>
+<dt>Drivrutin</dt><dd>Hämtar den senaste från NVIDIA och kontrollerar signaturen.</dd>
+<dt>Extrapaket</dt><dd>Tar bort NVIDIA App, FrameView, HD Audio eller PhysX. Du väljer vilka.</dd>
+<dt>Profile Inspector</dt><dd>Installerar den officiella versionen från GitHub.</dd>
+<dt>XHU-profil</dt><dd>Låg latens och maximal prestanda i alla spel.</dd>
+<dt>MSI Mode</dt><dd>Slår på MSI Mode för grafikkortet.</dd>
+<dt>Ångra</dt><dd>Återställer din tidigare profil eller MSI-inställning.</dd>
+</dl>
+
+<h2>Innan du kör</h2>
+<ul>
+<li>Det här är en tidig version. Kör ett steg i taget och spara ditt arbete först.</li>
+<li>XHU-profilen stänger av G-SYNC, V-Sync, kantutjämning och anisotropisk filtrering i alla spel. Texturer kan bli suddigare på håll.</li>
+<li>Skärmen kan bli svart en stund när drivrutinen installeras.</li>
+<li>Filen är inte kodsignerad, så Windows SmartScreen kan varna.</li>
+</ul>
+<p class="small">SHA-256: f5f0ad5aa4a08ab9304ac642432556c9bfaf84a293d5540d94a8b38082c9520e</p>
+<p class="small">Inte kopplat till NVIDIA Corporation.</p>
+</main></body></html>
