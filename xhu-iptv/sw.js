@@ -1,4 +1,4 @@
-const CACHE_NAME = "xhu-iptv-cache-v2";
+const CACHE_NAME = "xhu-iptv-cache-v3";
 const ASSETS = ["./", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (event) => {
