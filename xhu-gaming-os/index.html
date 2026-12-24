@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>xhu gaming OS – gaming-OS med AI-coach, autoklipp och PT-läge</title>
+<meta name="description" content="xhu gaming OS är ett Linux-system byggt för gaming: Steam och Proton färdigt, AI-coach för CS2, autoklipp av frags, PT-läge, CS2-server med ett klick och mobilkontroll.">
+<meta property="og:title" content="xhu gaming OS">
+<meta property="og:description" content="Gaming-OS med AI-coach, autoklipp, PT-läge och CS2-server med ett klick.">
+<meta property="og:image" content="img/hero.jpg">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--lime:#BFFF00;--bg:#0b0b0b;--card:#121212;--line:#232323;--mut:#9b9b9b;--max:1160px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:#ececec;font:17px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 22px}
+nav{position:sticky;top:0;z-index:5;background:#0b0b0bd9;backdrop-filter:blur(10px);border-bottom:1px solid #161616}
+nav .wrap{display:flex;align-items:center;gap:12px;height:64px}
+nav img{width:34px;height:34px}nav b{letter-spacing:.08em;font-weight:900}
+nav .links{margin-left:auto;display:flex;gap:22px;font-size:15px;color:var(--mut)}
+nav .links a{text-decoration:none}nav .links a:hover{color:#fff}
+.hero{position:relative;overflow:hidden;border-bottom:1px solid #161616}
+.hero::before{content:"";position:absolute;inset:0;background:url(img/hero.jpg) center 30%/cover;opacity:.18}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0b0b0b00 40%,#0b0b0b 100%)}
+.hero .wrap{position:relative;z-index:1;padding:120px 22px 110px;text-align:center}
+.tag{display:inline-block;border:1px solid #3a4a00;color:var(--lime);background:#141a00;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;letter-spacing:.04em}
+h1{font-size:clamp(42px,7vw,84px);line-height:1.02;font-weight:900;margin:18px 0 14px;letter-spacing:-.02em}
+h1 span{color:var(--lime)}
+.lead{font-size:clamp(18px,2.2vw,22px);color:#cfcfcf;max-width:720px;margin:0 auto 34px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 22px;border-radius:14px;font-weight:800;text-decoration:none;border:1px solid var(--line);background:var(--card)}
+.btn.p{background:var(--lime);color:#0b0b0b;border:0}.btn:hover{transform:translateY(-1px)}
+.small{font-size:13px;color:var(--mut);margin-top:14px}
+section{padding:90px 0;border-bottom:1px solid #161616}
+h2{font-size:clamp(30px,4vw,46px);line-height:1.1;margin:0 0 12px;font-weight:900;letter-spacing:-.01em}
+.sub{color:var(--mut);max-width:680px;margin:0 0 40px}
+.feat{display:grid;grid-template-columns:1.05fr 1fr;gap:46px;align-items:center;margin:70px 0}
+.feat.r{grid-template-columns:1fr 1.05fr}.feat.r .shot{order:2}
+.shot{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#0f0f0f;box-shadow:0 30px 80px #000a}
+.shot img{display:block;width:100%;height:auto}
+.feat h3{font-size:30px;margin:6px 0 10px;font-weight:900}
+.feat .k{color:var(--lime);font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.feat ul{padding-left:18px;color:#cfcfcf}.feat li{margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card b{display:block;font-size:17px;margin-bottom:4px}.card p{margin:0;color:var(--mut);font-size:15px}
+.card .i{color:var(--lime);font-size:22px;margin-bottom:8px}
+ol.steps{counter-reset:s;list-style:none;padding:0;display:grid;gap:12px;max-width:820px}
+ol.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px 16px 64px;position:relative}
+ol.steps li::before{content:counter(s);position:absolute;left:16px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--lime);color:#0b0b0b;font-weight:900;display:grid;place-items:center}
+code{background:#1a1a1a;border:1px solid #262626;border-radius:6px;padding:2px 7px;font-size:15px}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:860px}
+.dl .card{padding:26px}.dl .btn{margin-top:14px}
+footer{padding:40px 0;color:var(--mut);font-size:14px}
+footer .wrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+@media (max-width:860px){.feat,.feat.r{grid-template-columns:1fr;gap:22px;margin:50px 0}.feat.r .shot{order:0}.grid{grid-template-columns:1fr 1fr}.dl{grid-template-columns:1fr}nav .links{display:none}section{padding:64px 0}}
+@media (max-width:520px){.grid{grid-template-columns:1fr}.hero .wrap{padding:84px 18px 80px}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><img src="img/logo.png" alt=""><b>XHU GAMING OS</b>
+<div class="links"><a href="#funktioner">Funktioner</a><a href="#allt">Allt som ingår</a><a href="#installera">Installera</a><a href="#ladda-ner">Ladda ner</a><a href="https://github.com/xhution/xhu-gaming-os">GitHub</a></div></div></nav>
+
+<header class="hero"><div class="wrap">
+<span class="tag">Gratis · Linux · Byggt för gaming</span>
+<h1>Spela bättre.<br><span>Inte bara snabbare.</span></h1>
+<p class="lead">xhu gaming OS är ett komplett system för gamers. Steam och Proton är färdiga från start, med AI-coach, autoklipp av dina frags och ett PT-läge som tar hand om kroppen mellan matcherna.</p>
+<div class="cta"><a class="btn p" href="#ladda-ner">⬇ Ladda ner xhu gaming OS</a><a class="btn" href="#funktioner">Se vad det kan</a></div>
+<div class="small">Installeras bredvid Windows eller på egen disk · Nvidia, AMD och Intel</div>
+</div></header>
+
+<section id="funktioner"><div class="wrap">
+<h2>Det som gör xhu unikt</h2>
+<p class="sub">Funktioner som annars kräver fem olika program – inbyggda och påslagna från start.</p>
+
+<div class="feat"><div class="shot"><img src="img/coach.jpg" alt="xhu Coach visar statistik och tips efter en CS2-match" loading="lazy"></div>
+<div><div class="k">xhu Coach</div><h3>En coach som tittar på varje match</h3>
+<p>Efter varje CS2-match analyseras statistiken runda för runda: K/D, ADR, headshots, tidiga dödsfall, rundor utan skada och fullköp. Du får tre konkreta saker att jobba på till nästa match.</p>
+<ul><li>Jämför med ditt eget snitt och visar utvecklingen över tid</li><li>Visar CT- och T-sidan var för sig, plus en graf över rundorna</li><li>Den lokala AI:n kan ge egna tips, och allt stannar på din dator</li></ul></div></div>
+
+<div class="feat r"><div class="shot"><img src="img/montage.jpg" alt="Montage med xhu-intro, klipp märkt 3K och stående version" loading="lazy"></div>
+<div><div class="k">Autoklipp och montage</div><h3>Dina frags blir klipp av sig själva</h3>
+<p>Spela som vanligt. När spelet stängs klipps varje kill ut med 10 sekunder före och 5 efter. Multikills och aces hamnar först.</p>
+<ul><li>Montage med animerad xhu-intro, etiketter (ACE, 4K, 3K) och din egen musik</li><li>Stående 9:16-version, färdig för TikTok, Instagram och Shorts</li><li>Laddar upp montaget till YouTube om du vill</li><li>Meta+Alt+K markerar ett eget klipp mitt i spelet</li></ul></div></div>
+
+<div class="feat"><div class="shot"><img src="img/pt.jpg" alt="PT-läge med timer för ett rörlighetspass" loading="lazy"></div>
+<div><div class="k">PT-läge</div><h3>Kroppen spelar också</h3>
+<p>Skapat av en certifierad personlig tränare. Efter en timmes spel kommer ett rörlighetspass på 3,5 minuter med timer: nacke, axlar, bröst, handleder, höftböjare och ögon.</p>
+<ul><li>Påminner aldrig mitt i en CS2-runda, utan väntar tills den är slut</li><li>Påminner om vatten och visar speltiden per dag</li><li>Snabbpaus på 1 minut när det är bråttom</li></ul></div></div>
+
+<div class="feat r"><div class="shot"><img src="img/cs2-server.jpg" alt="CS2-server med inställningar och connect-rad" loading="lazy"></div>
+<div><div class="k">CS2-server</div><h3>Egen server för polarna, med ett klick</h3>
+<p>Välj Competitive, Wingman, Casual, Deathmatch eller Övning, karta, lösenord och bottar. Kopiera connect-raden till kompisarna.</p>
+<ul><li>Fungerar direkt på LAN, och över internet med en Steam-token</li><li>Uppdaterar sig själv vid varje start</li></ul></div></div>
+
+<div class="feat"><div class="shot"><img src="img/profiler.jpg" alt="Spelprofiler med inställningar per spel" loading="lazy"></div>
+<div><div class="k">Spelprofiler</div><h3>Rätt inställningar per spel, och mätbart</h3>
+<p>Snabbval som Max FPS, Balanserat, Tyst och svalt eller FSR-uppskalning. Eller välj själv: GameMode, FPS-gräns, Nvidia DLSS/Reflex och FPS-visning.</p>
+<ul><li>Mäter FPS i 60 sekunder och jämför snitt och 1 % low före och efter</li><li>Sparas direkt som startalternativ i Steam</li></ul></div></div>
+
+<div class="feat r"><div class="shot"><img src="img/mobil.jpg" alt="xhu Mobil på en telefon: status, reglage och klipp" loading="lazy"></div>
+<div><div class="k">xhu Mobil</div><h3>Styr datorn från mobilen</h3>
+<p>Skanna en QR-kod, så har du status, reglage, snabbknappar och dina klipp i mobilen. Spara montaget direkt i telefonen och lägg upp det, eller chatta med xhu AI.</p></div></div>
+</div></section>
+
+<section id="allt"><div class="wrap">
+<h2>Allt som ingår</h2><p class="sub">Färdigt från första starten, utan att du behöver ställa in något.</p>
+<div class="grid">
+<div class="card"><div class="i">🎮</div><b>Steam, Proton och Lutris</b><p>Windows-spel fungerar direkt. Heroic och Epic finns i programbutiken.</p></div>
+<div class="card"><div class="i">🕹</div><b>xhu Gaming Mode</b><p>Steam i konsolläge. Spela med handkontrollen från soffan.</p></div>
+<div class="card"><div class="i">⏺</div><b>Inspelning och streaming</b><p>Spelar in eller streamar automatiskt till Twitch, YouTube, Kick eller egen server när ett spel startar.</p></div>
+<div class="card"><div class="i">🧠</div><b>Lokal AI</b><p>xhu AI-chatt och Claude Code lokalt. Pausas av sig själv när du spelar.</p></div>
+<div class="card"><div class="i">⚡</div><b>Rensat för gaming</b><p>Inga skrivarstöd, Android-lager eller andra onödiga tjänster i bakgrunden.</p></div>
+<div class="card"><div class="i">🔄</div><b>xhu Updater</b><p>Hela systemet uppdateras i ett svep. Går något fel väljer du förra versionen i startmenyn.</p></div>
+<div class="card"><div class="i">🎨</div><b>Fem färgteman</b><p>Lime, röd, cyan, lila och orange, med egna ljud, bakgrunder och terminal.</p></div>
+<div class="card"><div class="i">🧭</div><b>xhu Portal</b><p>All inställning och alla program på ett ställe, med reglage för spelläget.</p></div>
+<div class="card"><div class="i">🪟</div><b>Bredvid Windows</b><p>Egen startmeny i xhu-stil där Windows hittas automatiskt.</p></div>
+</div>
+<div class="feat" style="margin-top:60px"><div class="shot"><img src="img/teman.jpg" alt="Fem färgteman" loading="lazy"></div>
+<div><div class="k">Ditt utseende</div><h3>Svart, snyggt och ditt</h3><p>Allt från startskärmen och inloggningen till terminalen har samma stil. Byt färg i <b>xhu Tema</b>, så följer allt med.</p></div></div>
+</div></section>
+
+<section id="installera"><div class="wrap">
+<h2>Installera</h2><p class="sub">Ungefär en timme, och Windows ligger kvar om du vill.</p>
+<ol class="steps">
+<li><b>Ladda ner ISO:n</b> nedan. Välj Nvidia-versionen om du har ett Nvidia-kort (GTX 16-serien eller nyare).</li>
+<li><b>Skriv den till en USB-sticka</b> på minst 16 GB med Fedora Media Writer eller Rufus (DD-läge).</li>
+<li><b>Gör plats i Windows</b> (Diskhantering → Krymp volym, minst 150 GB) och stäng av Snabbstart.</li>
+<li><b>Starta från stickan</b> och välj <i>Starta xhu gaming OS (installera)</i>. Välj <i>Dela disk med andra operativsystem</i> om du vill behålla Windows.</li>
+<li><b>Första starten:</b> på den blå skärmen väljer du Enroll MOK → Continue → Yes. Lösenordet är <code>universalblue</code>.</li>
+<li><b>Klart.</b> Logga in, öppna Steam och spela. Guiderna för AI och inspelning startar av sig själva.</li>
+</ol>
+</div></section>
+
+<section id="ladda-ner"><div class="wrap">
+<h2>Ladda ner</h2><p class="sub">Gratis. En ny ISO byggs varje söndag, och efter installationen uppdaterar sig systemet självt.</p>
+<div class="dl">
+<div class="card"><b>Nvidia</b><p>För GeForce GTX 16-serien, RTX 20-, 30-, 40- och 50-serien. Med Nvidias drivrutin inbyggd.</p>
+<a class="btn p" href="https://pub-9eaa02279aaa402b9d0a6bb723e08b80.r2.dev/xhu-gaming-os-nvidia-live-amd64.iso">⬇ xhu gaming OS – Nvidia</a></div>
+<div class="card"><b>AMD och Intel</b><p>För Radeon, Intel Arc och integrerad grafik.</p>
+<a class="btn p" href="https://pub-9eaa02279aaa402b9d0a6bb723e08b80.r2.dev/xhu-gaming-os-live-amd64.iso">⬇ xhu gaming OS – AMD/Intel</a></div>
+</div>
+<p class="small">Cirka 9 GB · Kontrollsumma: lägg till <code>-CHECKSUM</code> efter länken · Källkod och instruktioner på <a href="https://github.com/xhution/xhu-gaming-os">GitHub</a></p>
+</div></section>
+
+<footer><div class="wrap"><img src="img/logo.png" alt="" width="28" height="28"><span>xhu gaming OS · av xhu gaming</span><span style="margin-left:auto">Bygger på öppen källkod: Fedora Atomic, Universal Blue, KDE Plasma och Steam/Proton.</span></div></footer>
+</body>
+</html>
