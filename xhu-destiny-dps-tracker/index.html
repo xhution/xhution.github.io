@@ -147,6 +147,13 @@
 
         <div class="phase-list" id="phaseList"></div>
 
+        <div class="run-actions">
+          <button id="saveRunBtn" class="primary" type="button">Spara run</button>
+          <button id="copyRunBtn" type="button">Dela resultat</button>
+          <button id="undoBtn" type="button" hidden>Ångra</button>
+        </div>
+        <p id="runMessage" class="run-message" role="status"></p>
+
         <div class="summary">
           <div>
             <span class="metric-label">Bästa fas</span>
@@ -157,6 +164,10 @@
             <strong id="phaseCount">0</strong>
           </div>
         </div>
+
+        <h2 class="runs-title">Jämför builds</h2>
+        <div class="phase-list" id="runList"></div>
+        <p class="run-message">Mellanslag startar och stoppar. R nollställer.</p>
       </aside>
     </main>
 

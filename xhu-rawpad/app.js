@@ -28,6 +28,8 @@
   let toastTimer;
   let searchMatches = [];
   let searchIndex = -1;
+  let shownLines = 0;
+  let hasServer = true;
   let collaboration = { roomId: null, source: null, clientId: uid(), connected: false, applyingRemote: false, sendTimer: null };
   let serverFiles = { key: sessionStorage.getItem('rawpad-admin-key') || '', currentPath: '', parent: '', roots: [] };
 
@@ -229,6 +231,8 @@
       });
       if (!response.ok) throw new Error('Servern avvisade rummet');
       const data = await response.json();
+      doc.sharedRoom = data.roomId;
+      persist(true);
       history.replaceState(null, '', `${location.pathname}?room=${encodeURIComponent(data.roomId)}`);
       connectRoom(data.roomId);
       showToast('Det delade rummet har skapats');
@@ -262,29 +266,40 @@
 
   function applyRoomState(data) {
     collaboration.applyingRemote = true;
-    let doc = activeDoc();
-    if (!doc || !doc.sharedRoom || doc.sharedRoom !== collaboration.roomId) {
+    let doc = state.documents.find((item) => item.sharedRoom === collaboration.roomId);
+    if (!doc) {
       doc = { id: uid(), name: data.name || 'delad.txt', content: '', language: data.language || 'plain', updatedAt: Date.now(), sharedRoom: collaboration.roomId };
       state.documents.unshift(doc);
       state.activeId = doc.id;
+      loadActiveDocument();
     }
+    const old = doc.content;
     doc.content = typeof data.content === 'string' ? data.content : doc.content;
     doc.name = data.name || doc.name;
     doc.language = data.language || doc.language;
     doc.updatedAt = Date.now();
-    elements.editor.value = doc.content;
-    elements.filename.value = doc.name;
-    elements.language.value = doc.language;
+    if (doc.id === state.activeId) {
+      // Behåll markören på samma ställe i texten när någon annan skriver.
+      const editor = elements.editor; const next = doc.content;
+      let head = 0; while (head < old.length && head < next.length && old[head] === next[head]) head += 1;
+      let tail = 0; while (tail < old.length - head && tail < next.length - head && old[old.length - 1 - tail] === next[next.length - 1 - tail]) tail += 1;
+      const move = (pos) => (pos <= head ? pos : pos >= old.length - tail ? pos + next.length - old.length : head);
+      const [start, end, scroll] = [move(editor.selectionStart), move(editor.selectionEnd), editor.scrollTop];
+      if (editor.value !== next) { editor.value = next; editor.setSelectionRange(start, end); editor.scrollTop = scroll; }
+      if (document.activeElement !== elements.filename) elements.filename.value = doc.name;
+      elements.language.value = doc.language;
+    }
     persist(); renderDocuments(); updateLineNumbers(); updateStats();
     collaboration.applyingRemote = false;
   }
 
   function scheduleRoomUpdate() {
-    if (!collaboration.roomId || !collaboration.connected || collaboration.applyingRemote) return;
+    // Bara dokumentet som hör till rummet skickas. Andra öppna dokument är privata.
+    const doc = activeDoc();
+    if (!collaboration.roomId || !collaboration.connected || collaboration.applyingRemote || doc?.sharedRoom !== collaboration.roomId) return;
     clearTimeout(collaboration.sendTimer);
     collaboration.sendTimer = setTimeout(async () => {
-      const doc = activeDoc();
-      if (!doc) return;
+      if (doc.sharedRoom !== collaboration.roomId) return;
       try {
         const response = await fetch(`/api/rooms/${encodeURIComponent(collaboration.roomId)}`, {
           method: 'PUT', headers: { 'Content-Type': 'application/json' },
@@ -297,6 +312,8 @@
 
   function leaveRoom() {
     if (collaboration.source) collaboration.source.close();
+    for (const doc of state.documents) if (doc.sharedRoom === collaboration.roomId) delete doc.sharedRoom;
+    persist(true);
     collaboration = { roomId: null, source: null, clientId: collaboration.clientId, connected: false, applyingRemote: false, sendTimer: null };
     history.replaceState(null, '', location.pathname);
     elements.shareStartView.hidden = false;
@@ -328,7 +345,7 @@
 
   function updateLineNumbers() {
     const lineCount = elements.editor.value.split('\n').length;
-    elements.lines.textContent = Array.from({ length: lineCount }, (_, i) => i + 1).join('\n');
+    if (lineCount !== shownLines) { shownLines = lineCount; elements.lines.textContent = Array.from({ length: lineCount }, (_, i) => i + 1).join('\n'); }
     elements.lines.scrollTop = elements.editor.scrollTop;
   }
 
@@ -345,10 +362,18 @@
     elements.count.textContent = `${words.toLocaleString('sv-SE')} ord · ${text.length.toLocaleString('sv-SE')} tecken`;
   }
 
+  // Ändrar texten så att Ctrl+Z fortfarande fungerar (setRangeText tömmer ångra-historiken).
+  function replaceRange(text, start, end) {
+    const editor = elements.editor;
+    editor.focus(); editor.setSelectionRange(start, end);
+    const done = text ? document.execCommand('insertText', false, text) : start === end || document.execCommand('delete');
+    if (!done) editor.setRangeText(text, start, end, 'end');
+  }
+
   function insertText(text, cursorOffset = text.length) {
     const start = elements.editor.selectionStart;
     const end = elements.editor.selectionEnd;
-    elements.editor.setRangeText(text, start, end, 'end');
+    replaceRange(text, start, end);
     elements.editor.selectionStart = elements.editor.selectionEnd = start + cursorOffset;
     syncActiveDocument();
   }
@@ -364,12 +389,12 @@
         const lineStart = editor.value.lastIndexOf('\n', start - 1) + 1;
         const selected = editor.value.slice(lineStart, end);
         const replacement = event.shiftKey ? selected.replace(/^ {1,8}/gm, (space) => space.slice(Math.min(space.length, settings.tabSize))) : selected.replace(/^/gm, indent);
-        editor.setRangeText(replacement, lineStart, end, 'select');
+        replaceRange(replacement, lineStart, end); editor.setSelectionRange(lineStart, lineStart + replacement.length);
       } else if (event.shiftKey) {
         const lineStart = editor.value.lastIndexOf('\n', start - 1) + 1;
         const spaces = editor.value.slice(lineStart, start).match(/^\s*/)?.[0].length || 0;
         const remove = Math.min(spaces, settings.tabSize);
-        editor.setRangeText('', lineStart, lineStart + remove, 'end');
+        replaceRange('', lineStart, lineStart + remove);
       } else insertText(indent);
       syncActiveDocument();
       return;
@@ -383,14 +408,22 @@
       insertText(`\n${indent}${extra}`);
       return;
     }
-    if (settings.autoPairs && ['(', '[', '{', '"', "'", '`'].includes(event.key)) {
+    if (settings.autoPairs && !event.ctrlKey && !event.metaKey && !event.altKey && editor.selectionStart === editor.selectionEnd) {
+      const at = editor.selectionStart; const nextChar = editor.value[at] || ''; const previous = editor.value[at - 1] || '';
+      // Skriv över den avslutande parentesen i stället för att dubblera den.
+      if (')]}"\'`'.includes(event.key) && nextChar === event.key) { event.preventDefault(); editor.setSelectionRange(at + 1, at + 1); updateStats(); return; }
+      if (event.key === 'Backspace' && previous && ['()', '[]', '{}', '""', "''", '``'].includes(previous + nextChar)) { event.preventDefault(); replaceRange('', at - 1, at + 1); syncActiveDocument(); return; }
+      // Apostrof inne i ett ord (don't) och tecken framför text ska inte paras ihop.
+      if (/[\p{L}\p{N}]/u.test(nextChar) || ('"\'`'.includes(event.key) && /[\p{L}\p{N}]/u.test(previous))) return;
+    }
+    if (settings.autoPairs && !event.ctrlKey && !event.metaKey && !event.altKey && ['(', '[', '{', '"', "'", '`'].includes(event.key)) {
       const closing = { '(': ')', '[': ']', '{': '}', '"': '"', "'": "'", '`': '`' }[event.key];
       const start = editor.selectionStart;
       const end = editor.selectionEnd;
       const selected = editor.value.slice(start, end);
       event.preventDefault();
-      editor.setRangeText(event.key + selected + closing, start, end, 'end');
-      editor.selectionStart = editor.selectionEnd = selected ? start + selected.length + 2 : start + 1;
+      replaceRange(event.key + selected + closing, start, end);
+      if (selected) editor.setSelectionRange(start + 1, start + 1 + selected.length); else editor.setSelectionRange(start + 1, start + 1);
       syncActiveDocument();
     }
   }
@@ -441,7 +474,10 @@
     if (!searchMatches.length) return;
     const start = elements.editor.selectionStart;
     const end = elements.editor.selectionEnd;
-    elements.editor.setRangeText(elements.replace.value, start, end, 'end');
+    const same = (a, b) => (elements.caseSensitive.checked ? a === b : a.toLocaleLowerCase('sv') === b.toLocaleLowerCase('sv'));
+    // Ersätt bara om en träff verkligen är markerad.
+    if (!same(elements.editor.value.slice(start, end), elements.find.value)) { runSearch(); return; }
+    replaceRange(elements.replace.value, start, end);
     syncActiveDocument();
     runSearch();
   }
@@ -452,7 +488,8 @@
     const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const flags = elements.caseSensitive.checked ? 'g' : 'gi';
     const count = (elements.editor.value.match(new RegExp(escaped, flags)) || []).length;
-    elements.editor.value = elements.editor.value.replace(new RegExp(escaped, flags), () => elements.replace.value);
+    if (!count) { showToast('0 träffar'); return; }
+    replaceRange(elements.editor.value.replace(new RegExp(escaped, flags), () => elements.replace.value), 0, elements.editor.value.length);
     syncActiveDocument();
     runSearch();
     showToast(`${count} träffar ersattes`);
@@ -487,7 +524,7 @@
 
   elements.editor.addEventListener('input', syncActiveDocument);
   elements.editor.addEventListener('keydown', handleEditorKeydown);
-  elements.editor.addEventListener('scroll', updateLineNumbers);
+  elements.editor.addEventListener('scroll', () => { elements.lines.scrollTop = elements.editor.scrollTop; });
   ['click', 'keyup', 'select'].forEach((name) => elements.editor.addEventListener(name, updateStats));
   elements.filename.addEventListener('input', syncActiveDocument);
   elements.filename.addEventListener('change', () => { elements.language.value = extensionLanguage(elements.filename.value); syncActiveDocument(); applySpellcheck(); });
@@ -536,7 +573,7 @@
   elements.find.addEventListener('keydown', (event) => { if (event.key === 'Enter') selectMatch(searchIndex + (event.shiftKey ? -1 : 1)); if (event.key === 'Escape') $('#closeFind').click(); });
 
   $('#settingsButton').addEventListener('click', () => elements.settings.showModal());
-  $('#shareButton').addEventListener('click', () => elements.shareDialog.showModal());
+  $('#shareButton').addEventListener('click', () => { if (hasServer) elements.shareDialog.showModal(); else shareCopy(); });
   $('#serverFilesButton').addEventListener('click', () => {
     elements.serverFilesDialog.showModal();
     if (serverFiles.key) connectServerFiles(); else setTimeout(() => elements.serverAdminKey.focus(), 0);
@@ -562,7 +599,7 @@
     if (button) { event.stopPropagation(); downloadServerFile(decodeURIComponent(button.dataset.download)); }
   });
   elements.saveServerFileButton.addEventListener('click', saveServerFile);
-  elements.collaborationStatus.addEventListener('click', () => elements.shareDialog.showModal());
+  elements.collaborationStatus.addEventListener('click', () => $('#shareButton').click());
   $('#closeShare').addEventListener('click', () => elements.shareDialog.close());
   $('#createRoomButton').addEventListener('click', createRoom);
   $('#copyShareButton').addEventListener('click', async () => {
@@ -585,6 +622,54 @@
     applySettings();
   });
 
+  function goToLine() {
+    const rows = elements.editor.value.split('\n');
+    const wanted = Number.parseInt(prompt(`Gå till rad (1–${rows.length})`) || '', 10);
+    if (!wanted) return;
+    const row = Math.max(1, Math.min(rows.length, wanted));
+    const start = rows.slice(0, row - 1).reduce((sum, line) => sum + line.length + 1, 0);
+    elements.editor.focus(); elements.editor.setSelectionRange(start, start);
+    const lineHeight = Number.parseFloat(getComputedStyle(elements.editor).lineHeight) || 22;
+    elements.editor.scrollTop = Math.max(0, (row - 4) * lineHeight); updateStats();
+  }
+  elements.position.style.cursor = 'pointer';
+  elements.position.title = 'Gå till rad (Ctrl+G)';
+  elements.position.addEventListener('click', goToLine);
+
+  // Utan server: länken bär själv en kopia av texten efter #, som webbläsaren aldrig skickar vidare.
+  const toText = (bytes) => { let out = ''; bytes.forEach((byte) => { out += String.fromCharCode(byte); }); return btoa(out).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  async function pack(value) {
+    const stream = new Blob([JSON.stringify(value)]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    return toText(new Uint8Array(await new Response(stream).arrayBuffer()));
+  }
+  async function unpack(text) {
+    const bytes = Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), (char) => char.charCodeAt(0));
+    const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+    const parts = []; let size = 0;
+    for (;;) { const { done, value } = await reader.read(); if (done) break; size += value.length; if (size > 2e6) throw new Error('för stor'); parts.push(value); }
+    return JSON.parse(await new Blob(parts).text());
+  }
+  async function shareCopy() {
+    const doc = activeDoc(); if (!doc) return;
+    const url = `${location.origin}${location.pathname}#text=${await pack({ n: doc.name, t: doc.content })}`;
+    if (url.length > 16000) { showToast('Texten är för lång för en länk – spara filen och skicka den'); return; }
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: doc.name, url }); } catch { /* avbruten */ } return; }
+    try { await navigator.clipboard.writeText(url); showToast('Länk kopierad. Den innehåller en kopia av texten.'); } catch { prompt('Kopiera länken', url); }
+  }
+  async function openSharedCopy() {
+    const match = /^#text=([\w-]+)$/.exec(location.hash); if (!match) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    try {
+      const data = await unpack(match[1]); if (typeof data.t !== 'string') throw new Error();
+      const name = String(data.n || 'delad.txt').slice(0, 80);
+      if (confirm(`Öppna den delade texten “${name}”?`)) createDocument(name, data.t);
+    } catch { showToast('Länken gick inte att öppna'); }
+  }
+  async function detectServer() {
+    try { const response = await fetch('api/files/roots'); hasServer = (response.headers.get('content-type') || '').includes('json'); } catch { hasServer = false; }
+    $('#serverFilesButton').hidden = !hasServer;
+  }
+
   document.addEventListener('keydown', (event) => {
     if (!(event.ctrlKey || event.metaKey)) return;
     const key = event.key.toLowerCase();
@@ -592,15 +677,19 @@
     if (key === 'o') { event.preventDefault(); elements.fileInput.click(); }
     if (key === 'n') { event.preventDefault(); createDocument(); }
     if (key === 'f') { event.preventDefault(); showFind(); }
+    if (key === 'g') { event.preventDefault(); goToLine(); }
   });
   window.addEventListener('beforeunload', () => persist(true));
   window.addEventListener('dragover', (event) => event.preventDefault());
   window.addEventListener('drop', (event) => { event.preventDefault(); if (event.dataTransfer.files.length) openFiles([...event.dataTransfer.files]); });
 
-  if (!state.documents.length) createDocument('välkommen.md', `# RawPad\n\nRen text. Inga dolda format.\n\n- Skriv anteckningar eller kod\n- Tryck Tab för indragning\n- Dra in textfiler för att öppna dem\n- Ctrl+S laddar ner aktuell fil\n- Allt autosparas lokalt i webbläsaren\n` , 'markdown');
+  if (!state.documents.length) createDocument('välkommen.md', `# XHU RawPad\n\nRen text. Inga dolda format.\n\n- Skriv anteckningar eller kod\n- Tryck Tab för indragning\n- Dra in textfiler för att öppna dem\n- Ctrl+S laddar ner aktuell fil\n- Allt autosparas lokalt i webbläsaren\n` , 'markdown');
   else { renderDocuments(); loadActiveDocument(); }
   applySettings();
 
+  detectServer();
+  openSharedCopy();
+  window.addEventListener('hashchange', openSharedCopy);
   const initialRoom = new URLSearchParams(location.search).get('room');
   if (initialRoom && /^[a-f0-9]{32}$/.test(initialRoom)) connectRoom(initialRoom);
 

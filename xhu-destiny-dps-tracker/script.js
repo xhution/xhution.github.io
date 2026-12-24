@@ -31,6 +31,7 @@ const liveDamage = document.querySelector("#liveDamage");
 const previewWrap = document.querySelector("#previewWrap");
 const roiBox = document.querySelector("#roiBox");
 
+const RUNS_KEY = "destiny-dps-runs-v1";
 const STORAGE_KEY = "destiny-dps-tracker-v1";
 const PROFILE_STORAGE_KEY = "destiny-dps-boss-profiles-v1";
 const OCR_SCALE_FAST = 1;
@@ -79,6 +80,8 @@ const DEFAULT_BOSS_PROFILES = [
 ];
 
 let phases = [];
+let runs = [];
+let undoState = null;
 let startedAt = 0;
 let elapsedBeforeStop = 0;
 let rafId = 0;
@@ -100,6 +103,10 @@ function parseNumber(value, allowDecimal = false) {
   if (typeof value === "number") return value;
 
   const compact = String(value).replace(/\s/g, "");
+
+  // 1,2m = 1 200 000 och 850k = 850 000
+  const short = /^(\d+(?:[.,]\d+)?)([km])$/i.exec(compact);
+  if (short) return Math.round(Number(short[1].replace(",", ".")) * (short[2].toLowerCase() === "m" ? 1e6 : 1e3));
 
   if (allowDecimal && /^\d{1,4}[,.]\d+$/.test(compact)) {
     return Number(compact.replace(",", "."));
@@ -316,6 +323,7 @@ function render() {
           <b>${formatNumber(dps)} DPS</b>
           <span>${formatNumber(phase.damage)} damage på ${phase.seconds.toFixed(1)} sek</span>
         </div>
+        <button class="remove" type="button" data-remove-phase="${index}" aria-label="Ta bort fas ${index + 1}">×</button>
       </article>
     `;
   }).join("");
@@ -630,7 +638,10 @@ phaseForm.addEventListener("submit", (event) => {
     return;
   }
 
-  phases.push({ damage, seconds });
+  undoState = null;
+  undoBtn.hidden = true;
+  runMessage.textContent = "";
+  phases = [...phases, { damage, seconds }];
   damageInput.value = "";
   secondsInput.value = "";
   elapsedBeforeStop = 0;
@@ -641,13 +652,161 @@ phaseForm.addEventListener("submit", (event) => {
   render();
 });
 
+const undoBtn = document.querySelector("#undoBtn");
+const saveRunBtn = document.querySelector("#saveRunBtn");
+const copyRunBtn = document.querySelector("#copyRunBtn");
+const runList = document.querySelector("#runList");
+const runMessage = document.querySelector("#runMessage");
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+}
+
+function summarize(list) {
+  const damage = list.reduce((sum, phase) => sum + phase.damage, 0);
+  const seconds = list.reduce((sum, phase) => sum + phase.seconds, 0);
+  return { damage, seconds, dps: seconds ? damage / seconds : 0 };
+}
+
+function changePhases(next, message) {
+  undoState = phases;
+  phases = next;
+  undoBtn.hidden = false;
+  runMessage.textContent = message;
+  saveState();
+  render();
+}
+
+function saveRuns() {
+  try {
+    localStorage.setItem(RUNS_KEY, JSON.stringify(runs));
+  } catch {
+    runMessage.textContent = "Lagringen är full. Ta bort en äldre run.";
+  }
+}
+
+function loadRuns() {
+  try {
+    const data = JSON.parse(localStorage.getItem(RUNS_KEY) || "[]");
+    runs = Array.isArray(data) ? data.filter((run) => run && Array.isArray(run.phases) && run.phases.length) : [];
+  } catch {
+    runs = [];
+  }
+}
+
+function renderRuns() {
+  if (!runs.length) {
+    runList.innerHTML = `<div class="empty">Spara en run för att jämföra vapen och builds.</div>`;
+    return;
+  }
+
+  const rows = runs.map((run) => ({ ...run, ...summarize(run.phases) }));
+  const bestByBoss = new Map();
+  rows.forEach((run) => bestByBoss.set(run.boss, Math.max(bestByBoss.get(run.boss) || 0, run.dps)));
+
+  // Samma boss hamnar ihop, med högst DPS först.
+  rows.sort((a, b) => a.boss.localeCompare(b.boss, "sv") || b.dps - a.dps);
+  runList.innerHTML = rows.map((run) => {
+    const best = bestByBoss.get(run.boss);
+    const diff = best && run.dps < best ? `−${((1 - run.dps / best) * 100).toFixed(1)} %` : "Bäst";
+    return `
+      <article class="phase-item run-item">
+        <div class="phase-meta">
+          <b>${escapeHtml(run.loadout || "Utan build")}</b>
+          <span>${escapeHtml(run.boss || "Utan boss")} · ${formatNumber(run.dps)} DPS · ${run.phases.length} ${run.phases.length === 1 ? "fas" : "faser"} · ${new Date(run.savedAt).toLocaleDateString("sv-SE")}</span>
+        </div>
+        <span class="diff${diff === "Bäst" ? " best" : ""}">${diff}</span>
+        <button class="remove" type="button" data-remove-run="${escapeHtml(run.id)}" aria-label="Ta bort sparad run">×</button>
+      </article>
+    `;
+  }).join("");
+}
+
+function describeRun() {
+  const { damage, seconds, dps } = summarize(phases);
+  const bossHp = parseNumber(bossHpInput.value);
+  return [
+    `${bossInput.value.trim() || "Boss"}${loadoutInput.value.trim() ? ` – ${loadoutInput.value.trim()}` : ""}`,
+    ...phases.map((phase, index) => `Fas ${index + 1}: ${formatNumber(phase.damage)} på ${phase.seconds.toFixed(1)} s = ${formatNumber(phase.damage / phase.seconds)} DPS`),
+    `Totalt: ${formatNumber(damage)} på ${seconds.toFixed(1)} s = ${formatNumber(dps)} DPS${bossHp ? ` (${Math.min(100, (damage / bossHp) * 100).toFixed(1)} % av bossen)` : ""}`,
+  ].join("\n");
+}
+
 document.querySelector("#clearHistoryBtn").addEventListener("click", () => {
-  phases = [];
+  if (phases.length) changePhases([], "Faserna är rensade.");
+});
+
+phaseList.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-remove-phase]");
+  if (!button) return;
+  const index = Number(button.dataset.removePhase);
+  changePhases(phases.filter((_, position) => position !== index), `Fas ${index + 1} är borttagen.`);
+});
+
+undoBtn.addEventListener("click", () => {
+  if (undoState) phases = undoState;
+  undoState = null;
+  undoBtn.hidden = true;
+  runMessage.textContent = "";
   saveState();
   render();
 });
 
+saveRunBtn.addEventListener("click", () => {
+  if (!phases.length) {
+    runMessage.textContent = "Logga minst en fas först.";
+    return;
+  }
+  runs.push({ id: `${Date.now()}`, savedAt: Date.now(), boss: bossInput.value.trim(), loadout: loadoutInput.value.trim(), phases });
+  saveRuns();
+  renderRuns();
+  changePhases([], "Run sparad. Byt build och kör igen för att jämföra.");
+  undoState = null;
+  undoBtn.hidden = true;
+});
+
+copyRunBtn.addEventListener("click", async () => {
+  if (!phases.length) {
+    runMessage.textContent = "Logga minst en fas först.";
+    return;
+  }
+  const text = describeRun();
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+    try { await navigator.share({ text }); } catch { /* avbruten */ }
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    runMessage.textContent = "Kopierat. Klistra in i Discord.";
+  } catch {
+    runMessage.textContent = "Kunde inte kopiera.";
+  }
+});
+
+runList.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-remove-run]");
+  if (!button || !confirm("Ta bort den sparade runnen?")) return;
+  runs = runs.filter((run) => run.id !== button.dataset.removeRun);
+  saveRuns();
+  renderRuns();
+});
+
+// Mellanslag startar och stoppar, R nollställer. Gäller inte när du skriver i ett fält.
+document.addEventListener("keydown", (event) => {
+  if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || event.target.closest("input, select, textarea, button")) return;
+  if (event.code === "Space") {
+    event.preventDefault();
+    document.querySelector(running ? "#stopBtn" : "#startBtn").click();
+  } else if (event.key.toLowerCase() === "r") {
+    document.querySelector("#resetBtn").click();
+  }
+});
+
 captureBtn.addEventListener("click", async () => {
+  if (!navigator.mediaDevices?.getDisplayMedia) {
+    ocrStatus.textContent = "Skärmläsning fungerar bara på dator. Skriv in damage för hand.";
+    return;
+  }
   try {
     screenStream = await navigator.mediaDevices.getDisplayMedia({
       video: true,
@@ -655,6 +814,12 @@ captureBtn.addEventListener("click", async () => {
     });
     screenPreview.srcObject = screenStream;
     await screenPreview.play();
+    screenStream.getVideoTracks()[0].addEventListener("ended", () => {
+      screenStream = null;
+      screenPreview.srcObject = null;
+      if (liveOcrRunning) liveOcrBtn.click();
+      ocrStatus.textContent = "Skärmdelningen är avslutad";
+    });
     ocrStatus.textContent = "Skärm vald";
   } catch {
     ocrStatus.textContent = "Skärmdelning avbröts";
@@ -676,6 +841,11 @@ liveOcrBtn.addEventListener("click", () => {
     window.clearTimeout(liveOcrTimer);
     liveOcrBtn.textContent = "Live DPS";
     ocrStatus.textContent = "Live stoppad";
+    return;
+  }
+
+  if (!screenStream) {
+    ocrStatus.textContent = "Välj skärm först";
     return;
   }
 
@@ -714,6 +884,8 @@ previewWrap.addEventListener("pointerup", (event) => {
 });
 
 loadState();
+loadRuns();
+renderRuns();
 loadProfiles();
 renderProfiles();
 updateRoiBox();

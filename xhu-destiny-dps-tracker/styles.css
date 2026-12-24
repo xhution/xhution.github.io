@@ -45,7 +45,6 @@ select {
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 20px;
-  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.26);
 }
 
 .session-panel {
@@ -264,8 +263,8 @@ button.danger {
 
 .history-panel {
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: 18px;
+  align-content: start;
+  gap: 14px;
   min-height: 0;
 }
 
@@ -349,8 +348,7 @@ button.danger {
 }
 
 .phase-list {
-  min-height: 220px;
-  max-height: calc(100vh - 220px);
+  max-height: 420px;
   overflow: auto;
   display: grid;
   align-content: start;
@@ -445,3 +443,20 @@ button.danger {
 
 .brand { display: flex; align-items: center; gap: 16px; }
 .brand img { width: 76px; height: 76px; }
+
+[hidden] { display: none !important; }
+.phase-item { grid-template-columns: auto minmax(0, 1fr) auto; }
+.run-item { grid-template-columns: minmax(0, 1fr) auto auto; }
+.phase-meta b, .phase-meta span { overflow-wrap: anywhere; }
+.remove { min-height: 44px; width: 44px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 1.4rem; }
+.remove:hover { color: #fff; }
+.run-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.run-actions .primary { background: var(--accent); color: #000; font-weight: 700; }
+.run-message { min-height: 1.4em; margin: 10px 0 0; color: var(--muted); font-size: 0.95rem; }
+.runs-title { margin: 22px 0 10px; font-size: 1.3rem; }
+.diff { color: var(--muted); font-weight: 700; white-space: nowrap; }
+.diff.best { color: var(--accent); }
+
+/* Skuggan runt läsrutan ska bara mörka bilden, inte hela sidan. */
+#previewWrap { overflow: hidden; }
+.phase-number { background: rgba(191, 251, 4, 0.12); }
