@@ -54,3 +54,6 @@ footer{color:var(--dim);font-size:14px;padding-top:20px}
 #toast.show{opacity:1}
 @media(max-width:680px){main{padding-top:16px}nav{margin-left:-12px;width:100%}.split,.calc,.field{grid-template-columns:1fr}.field{gap:8px}.field>span,.field>label{padding-top:0}.pad{min-height:150px}.panel{padding:16px}h2{font-size:25px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#toast{transition:none}}
+
+#xhu-install{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:90;display:flex;border-radius:12px;overflow:hidden;background:#bffb04;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+#xhu-install button{min-height:46px;padding:0 16px;border:0;border-radius:0;margin:0;background:none;color:#000;font:700 16px system-ui,sans-serif;cursor:pointer}#xhu-install button+button{border-left:1px solid rgba(0,0,0,.25);font-size:22px;padding:0 14px}

@@ -29,6 +29,14 @@ const SIGNAL_API = 'https://cipherlink-p2p.joachim-kantola.chatgpt.site/api/sign
 const SIGNAL_POLL_MS = 750;
 let state = freshState();
 let toastTimer;
+const pageTitle = document.title;
+let unread = 0;
+
+// Bara antalet visas, aldrig vem som skrev eller vad.
+function showUnread(count) {
+  unread = count;
+  document.title = count ? `(${count}) ${pageTitle}` : pageTitle;
+}
 
 function freshState() {
   return {
@@ -359,6 +367,7 @@ async function handleEncryptedMessage(data) {
     if (payload.kind === 'message') {
       validateIncomingMessage(payload);
       addMessage(payload.text, false, payload.sentAt);
+      if (document.hidden) { showUnread(unread + 1); navigator.vibrate?.(120); }
       await sendSecure({ kind: 'receipt', id: payload.id });
       return;
     }
@@ -583,6 +592,7 @@ elements.closeInfo.addEventListener('click', () => elements.infoDialog.close());
 elements.infoDialog.addEventListener('click', event => { if (event.target === elements.infoDialog) elements.infoDialog.close(); });
 window.addEventListener('beforeunload', safelyClosePeer);
 document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) showUnread(0);
   if (document.hidden && elements.protectedInputToggle.checked && elements.messageInput.value) {
     elements.messageInput.value = '';
     resizeComposer();

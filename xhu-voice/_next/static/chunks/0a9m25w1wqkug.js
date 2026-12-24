@@ -1,1 +1,0 @@
-(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,31495,e=>{"use strict";var r=e.i(71645);e.s(["default",0,function(){return(0,r.useEffect)(()=>{"serviceWorker"in navigator&&navigator.serviceWorker.register("/xhu-voice/sw-v5.js").catch(()=>{})},[]),null}])}]);

@@ -39,14 +39,31 @@ button:focus-visible,.tab:focus-visible,input:focus-visible{outline:2px solid va
 #modal input{font:inherit;font-size:16px;padding:11px;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:8px;width:100%}
 #modal .r{display:flex;gap:8px;justify-content:flex-end}
 body.drop #ed{outline:2px dashed var(--link);outline-offset:-8px}
+[hidden]{display:none!important}
+::highlight(hits){background-color:#5d5d5d}::highlight(hit){background-color:#bffb04;color:#000}
+#find{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px}
+#find input{flex:1 1 130px;min-width:0;min-height:40px;padding:0 10px;font:inherit;font-size:16px;color:inherit;background:transparent;border:1px solid #808080;border-radius:8px}
+#find input:focus{outline:2px solid #bffb04;outline-offset:1px}#fN{min-width:62px;font-size:14px}
+#view{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:#000;color:#fff}
+#view .vh{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
+#vF{flex:1;border:0;background:#fff}
+#xhu-install{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:90;display:flex;border-radius:12px;overflow:hidden;background:#bffb04;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+#xhu-install button{min-height:46px;padding:0 16px;border:0;border-radius:0;margin:0;background:none;color:#000;font:700 16px system-ui,sans-serif;cursor:pointer}#xhu-install button+button{border-left:1px solid rgba(0,0,0,.25);font-size:22px;padding:0 14px}
 </style>
-<link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-title" content="xhu-pad">
+<link rel="icon" href="logo.png"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-title" content="xhu-pad">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Pad">
+  <script src="pwa.js" defer></script>
 </head>
 <body>
 <div id="hd"><img src="logo.png" width="42" height="42" alt=""><h1><b>xhu-</b>pad</h1><button id="bNew" class="pri">Ny fil</button></div>
 <div id="tools">
   <button id="bOpen">Öppna</button>
   <button id="bShare">Dela</button>
+  <button id="bFind">Sök</button>
+  <button id="bRun" hidden>Visa sidan</button>
   <button id="bCopy">Kopiera allt</button>
   <button id="bDl">Ladda ner</button>
   <button id="bRen">Byt namn</button>
@@ -55,6 +72,12 @@ body.drop #ed{outline:2px dashed var(--link);outline-offset:-8px}
   <button id="bTheme">Ljust/mörkt</button>
   <input id="fileIn" type="file" multiple hidden>
 </div>
+<div id="find" hidden>
+  <input id="fQ" placeholder="Sök" aria-label="Sök" autocapitalize="off" autocomplete="off" spellcheck="false"><span id="fN" role="status"></span>
+  <button id="fP" aria-label="Föregående träff">↑</button><button id="fX" aria-label="Nästa träff">↓</button>
+  <input id="fR" placeholder="Ersätt med" aria-label="Ersätt med" autocapitalize="off" autocomplete="off" spellcheck="false"><button id="fO">Ersätt</button><button id="fA">Ersätt alla</button>
+  <button id="fC" aria-label="Stäng sökningen">×</button>
+</div>
 <div id="tabs"></div>
 <div id="ed">
   <div id="gut"><pre id="nums">1</pre></div>
@@ -62,6 +85,7 @@ body.drop #ed{outline:2px dashed var(--link);outline-offset:-8px}
   <div id="empty"><div>Inga filer än. Skapa en ny eller öppna en från din enhet.</div><button id="bFirst" class="pri">Skapa första filen</button></div>
 </div>
 <div id="st"><span id="sPos">Rad 1, Kol 1</span><span id="sLen"></span><span id="sLang"></span><span class="sp"></span><span id="sSync">Ansluter…</span></div>
+<div id="view" hidden><div class="vh"><span>Förhandsvisning</span><button id="vC" class="pri">Stäng</button></div><iframe id="vF" sandbox="allow-scripts allow-modals" title="Förhandsvisning av sidan"></iframe></div>
 <div id="modal"><div><span id="mT"></span><input id="mI"><div class="r"><button id="mC">Avbryt</button><button id="mO" class="pri">OK</button></div></div></div>
 <script>
 const $ = id => document.getElementById(id);
@@ -104,7 +128,7 @@ function setFont(n) {
 }
 ta.addEventListener("scroll", () => { hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft; numsEl.style.transform = "translateY(" + -ta.scrollTop + "px)"; });
 document.addEventListener("selectionchange", () => { if (document.activeElement === ta) updPos(); });
-ta.addEventListener("input", () => { updNums(); updPos(); markDirty(); });
+ta.addEventListener("input", () => { updNums(); updPos(); markDirty(); if (!$("find").hidden) { findAll(); markHits(); } });
 function ins(t) { ta.focus(); if (!document.execCommand("insertText", false, t)) ta.setRangeText(t, ta.selectionStart, ta.selectionEnd, "end"); }
 function reindent(shift) {
   const s = ta.selectionStart, e = ta.selectionEnd, v = ta.value, ls = v.lastIndexOf("\n", s - 1) + 1;
@@ -127,6 +151,53 @@ ta.addEventListener("keydown", e => {
     if (pair) ta.setSelectionRange(ta.selectionStart - ind.length - 1, ta.selectionStart - ind.length - 1);
   }
 });
+
+/* ---------- find and replace ---------- */
+let hits = [], hit = -1;
+function findAll() {
+  const q = $("fQ").value.toLocaleLowerCase("sv"), t = ta.value.toLocaleLowerCase("sv"); hits = [];
+  if (q && t.length === ta.value.length) for (let i = t.indexOf(q); i >= 0; i = t.indexOf(q, i + q.length)) hits.push(i);
+}
+function goHit(i, focus) {
+  if (!hits.length) { hit = -1; markHits(); $("fN").textContent = $("fQ").value ? "0 träffar" : ""; return; }
+  hit = (i + hits.length) % hits.length; const p = hits[hit];
+  if (focus) ta.focus({preventScroll: true});
+  ta.setSelectionRange(p, p + $("fQ").value.length);
+  ta.scrollTop = Math.max(0, (ta.value.slice(0, p).split("\n").length - 4) * lh());
+  if (p - ta.value.lastIndexOf("\n", p - 1) < 30) ta.scrollLeft = 0;
+  $("fN").textContent = (hit + 1) + " av " + hits.length; updPos(); markHits();
+}
+/* Marks the matches in the coloured layer behind the text (newer browsers only). */
+function markHits() {
+  if (!window.Highlight || !CSS.highlights) return;
+  CSS.highlights.delete("hits"); CSS.highlights.delete("hit"); if ($("find").hidden || !hits.length) return;
+  const n = $("fQ").value.length, w = document.createTreeWalker(hl, NodeFilter.SHOW_TEXT), all = [], one = []; let node = w.nextNode(), base = 0;
+  const at = pos => { while (node && base + node.length < pos) { base += node.length; node = w.nextNode(); } return node && [node, pos - base]; };
+  hits.slice(0, 2000).forEach((p, i) => { const a = at(p), b = a && at(p + n); if (!b) return; const r = new Range(); r.setStart(...a); r.setEnd(...b); (i === hit ? one : all).push(r); });
+  CSS.highlights.set("hits", new Highlight(...all)); CSS.highlights.set("hit", new Highlight(...one));
+}
+function showFind() { $("find").hidden = false; const s = ta.value.slice(ta.selectionStart, ta.selectionEnd); if (s && !s.includes("\n")) $("fQ").value = s; $("fQ").focus(); $("fQ").select(); findAll(); goHit(0); }
+function hideFind() { $("find").hidden = true; markHits(); ta.focus(); }
+function replaceHit() {
+  findAll(); const i = hits.indexOf(ta.selectionStart), n = $("fQ").value.length;
+  if (i < 0 || ta.selectionEnd - ta.selectionStart !== n) { goHit(Math.max(0, hits.findIndex(p => p >= ta.selectionStart))); return; }
+  ins($("fR").value); const at = ta.selectionStart; findAll(); goHit(Math.max(0, hits.findIndex(p => p >= at)));
+}
+function replaceAll() {
+  findAll(); if (!hits.length) return goHit(0);
+  const n = $("fQ").value.length, r = $("fR").value; let out = "", from = 0;
+  for (const p of hits) { out += ta.value.slice(from, p) + r; from = p + n; } out += ta.value.slice(from);
+  const c = hits.length; ta.focus(); ta.select(); ins(out); findAll(); hit = -1; $("fN").textContent = c + (c === 1 ? " ersatt" : " ersatta"); markHits();
+}
+$("bFind").onclick = showFind; $("fC").onclick = hideFind; $("fO").onclick = replaceHit; $("fA").onclick = replaceAll;
+$("fX").onclick = () => { findAll(); goHit(hit + 1, true); }; $("fP").onclick = () => { findAll(); goHit(hit - 1, true); };
+$("fQ").oninput = () => { findAll(); goHit(0); };
+$("find").onkeydown = e => { if (e.key === "Escape") hideFind(); if (e.key === "Enter" && e.target.id === "fQ") { e.preventDefault(); findAll(); goHit(hit + (e.shiftKey ? -1 : 1)); } };
+addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") { e.preventDefault(); showFind(); } });
+
+/* ---------- preview: runs in a sandbox without access to your saved files ---------- */
+$("bRun").onclick = () => { $("vF").srcdoc = ta.value; $("view").hidden = false; $("vC").focus(); };
+$("vC").onclick = () => { $("view").hidden = true; $("vF").srcdoc = ""; };
 
 /* ---------- local files (saved in this browser) ---------- */
 const LS = "xhupad-files", LSCUR = "xhupad-current", MAXFILE = 1500000;
@@ -254,7 +325,7 @@ function renderTabs() {
     t.append(n, x); tabsEl.append(t);
   });
   const f = files.find(x => x.id === cur), ext = f && (f.name || "").split(".").pop().toLowerCase();
-  $("sLang").textContent = LANG[ext] || "Ren text"; hlRender();
+  $("sLang").textContent = LANG[ext] || "Ren text"; $("bRun").hidden = !/^(html?|svg)$/.test(ext || ""); hlRender();
 }
 async function select(id) {
   if (id === cur) return; await flush(); cur = id; if (!db) { showLocal(); saveLocal(); return; } renderTabs(); watch(id); ta.focus();

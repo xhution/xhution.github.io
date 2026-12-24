@@ -693,5 +693,4 @@
   const initialRoom = new URLSearchParams(location.search).get('room');
   if (initialRoom && /^[a-f0-9]{32}$/.test(initialRoom)) connectRoom(initialRoom);
 
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
