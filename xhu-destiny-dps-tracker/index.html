@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>XHU Destiny DPS Tracker</title>
+    <link rel="icon" href="logo.png">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="panel session-panel" aria-label="Aktuell damage-fas">
+        <div class="topbar">
+          <div class="brand"><img src="logo.png" alt="XHU Gaming"><div>
+            <p class="eyebrow">Second-screen tracker</p>
+            <h1>Destiny DPS Tracker</h1>
+          </div></div>
+          <div class="status" id="statusText">Redo</div>
+        </div>
+
+        <div class="setup-grid">
+          <label>
+            Boss
+            <input id="bossInput" type="text" placeholder="Ex. Witness, Crota, Oryx">
+          </label>
+          <label>
+            Build / vapen
+            <input id="loadoutInput" type="text" placeholder="Ex. Celestial + Still Hunt">
+          </label>
+          <label>
+            Boss HP
+            <input id="bossHpInput" inputmode="numeric" type="text" placeholder="Ex. 15000000">
+          </label>
+        </div>
+
+        <div class="profile-row" aria-label="Bossprofiler">
+          <label>
+            Bossprofil
+            <select id="bossProfileSelect">
+              <option value="">Välj sparad profil</option>
+            </select>
+          </label>
+          <button id="saveBossProfileBtn" type="button">Spara profil</button>
+          <button id="deleteBossProfileBtn" class="danger" type="button">Ta bort profil</button>
+        </div>
+
+        <div class="timer-card">
+          <div class="timer-readout" id="timerReadout">00:00.0</div>
+          <div class="metric-row">
+            <div>
+              <span class="metric-label">Senaste DPS</span>
+              <strong id="currentDps">0</strong>
+            </div>
+            <div>
+              <span class="metric-label">Total damage</span>
+              <strong id="totalDamage">0</strong>
+            </div>
+            <div>
+              <span class="metric-label">Snitt-DPS</span>
+              <strong id="averageDps">0</strong>
+            </div>
+          </div>
+          <div class="boss-progress" aria-label="Boss progress">
+            <div class="progress-track">
+              <div class="progress-fill" id="bossProgressFill"></div>
+            </div>
+            <div class="metric-row compact">
+              <div>
+                <span class="metric-label">Boss gjord</span>
+                <strong id="bossProgressPercent">0%</strong>
+              </div>
+              <div>
+                <span class="metric-label">HP kvar</span>
+                <strong id="bossHpLeft">0</strong>
+              </div>
+              <div>
+                <span class="metric-label">Faser kvar</span>
+                <strong id="phasesLeft">-</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls" aria-label="Timerkontroller">
+          <button id="startBtn" class="primary">Start fas</button>
+          <button id="stopBtn">Stoppa</button>
+          <button id="resetBtn">Nollställ</button>
+        </div>
+
+        <form id="phaseForm" class="phase-form">
+          <label>
+            Damage denna fas
+            <input id="damageInput" inputmode="numeric" type="text" placeholder="Ex. 3456789" autocomplete="off">
+          </label>
+          <label>
+            Fas-tid, sekunder
+            <input id="secondsInput" inputmode="decimal" type="text" placeholder="Autofylls av timer" autocomplete="off">
+          </label>
+          <button class="primary" type="submit">Lägg till fas</button>
+        </form>
+
+        <section class="capture-panel" aria-label="Automatisk damage-läsning">
+          <div class="capture-head">
+            <div>
+              <p class="eyebrow">Beta</p>
+              <h2>Auto-läs damage från skärm</h2>
+            </div>
+            <div class="capture-actions">
+              <button id="captureBtn" type="button">Välj skärm</button>
+              <button id="scanBtn" type="button">Läs nu</button>
+              <button id="liveOcrBtn" type="button">Live DPS</button>
+              <button id="resetLiveBtn" type="button">Nollställ live</button>
+            </div>
+          </div>
+          <div class="live-meter">
+            <div>
+              <span class="metric-label">Uppskattad live-DPS</span>
+              <strong id="liveDps">0</strong>
+            </div>
+            <div>
+              <span class="metric-label">Live damage läst</span>
+              <strong id="liveDamage">0</strong>
+            </div>
+          </div>
+          <div class="capture-body">
+            <div class="preview-wrap" id="previewWrap">
+              <video id="screenPreview" muted playsinline></video>
+              <div class="roi-box" id="roiBox"></div>
+            </div>
+            <div class="capture-copy">
+              <strong id="ocrStatus">Ingen skärm vald</strong>
+              <p>Välj skärmen där damage-siffrorna syns. Dra i förhandsvisningen för att markera området där träffnummer brukar dyka upp. Live DPS läser bara den rutan.</p>
+            </div>
+          </div>
+          <canvas id="captureCanvas" hidden></canvas>
+        </section>
+      </section>
+
+      <aside class="panel history-panel" aria-label="Historik">
+        <div class="history-head">
+          <div>
+            <p class="eyebrow">Run-logg</p>
+            <h2>Faser</h2>
+          </div>
+          <button id="clearHistoryBtn" class="danger">Rensa</button>
+        </div>
+
+        <div class="phase-list" id="phaseList"></div>
+
+        <div class="summary">
+          <div>
+            <span class="metric-label">Bästa fas</span>
+            <strong id="bestPhase">0 DPS</strong>
+          </div>
+          <div>
+            <span class="metric-label">Antal faser</span>
+            <strong id="phaseCount">0</strong>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

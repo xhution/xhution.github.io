@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="RawPad – en lokal, webbaserad råtext- och kodredigerare.">
+  <title>XHU RawPad</title>
+  <link rel="icon" href="logo.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand" aria-label="RawPad">
+        <img class="brand-logo" src="logo.png" alt="">
+        <span>XHU RawPad</span>
+        <span class="local-badge">LOKAL</span>
+      </div>
+      <div class="toolbar" role="toolbar" aria-label="Dokumentverktyg">
+        <button id="newButton" title="Nytt dokument (Ctrl+N)">Nytt</button>
+        <button id="openButton" title="Öppna textfil (Ctrl+O)">Öppna</button>
+        <button id="saveButton" class="primary" title="Ladda ner fil (Ctrl+S)">Spara fil</button>
+        <button id="findButton" title="Sök och ersätt (Ctrl+F)">Sök</button>
+        <button id="shareButton" title="Dela och samredigera">Dela</button>
+        <button id="serverFilesButton" title="Filer på serverns diskar">Serverfiler</button>
+        <button id="settingsButton" class="icon-button" title="Inställningar" aria-label="Inställningar">⚙</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-heading">
+          <span>DOKUMENT</span>
+          <button id="addDocumentButton" class="small-icon" title="Nytt dokument" aria-label="Nytt dokument">+</button>
+        </div>
+        <div id="documentList" class="document-list" role="listbox" aria-label="Dokument"></div>
+        <div class="privacy-note">
+          <span class="privacy-dot"></span>
+          Sparas endast på denna enhet
+        </div>
+      </aside>
+
+      <section class="editor-pane">
+        <div class="filebar">
+          <button id="sidebarToggle" class="small-icon" title="Visa/dölj dokument" aria-label="Visa eller dölj dokument">☰</button>
+          <input id="filename" class="filename" value="anteckning.txt" aria-label="Filnamn" spellcheck="false">
+          <span id="dirtyIndicator" class="dirty-indicator" title="Alla ändringar lokalsparade">●</span>
+          <button id="saveServerFileButton" class="server-save-button" hidden title="Spara tillbaka till servern">Spara på servern</button>
+          <label class="language-label" for="languageSelect">Läge</label>
+          <select id="languageSelect" aria-label="Språkläge">
+            <option value="plain">Råtext</option>
+            <option value="javascript">JavaScript</option>
+            <option value="typescript">TypeScript</option>
+            <option value="html">HTML</option>
+            <option value="css">CSS</option>
+            <option value="json">JSON</option>
+            <option value="python">Python</option>
+            <option value="powershell">PowerShell</option>
+            <option value="markdown">Markdown</option>
+          </select>
+        </div>
+
+        <div id="findPanel" class="find-panel" hidden>
+          <input id="findInput" placeholder="Sök…" aria-label="Söktext">
+          <input id="replaceInput" placeholder="Ersätt med…" aria-label="Ersättningstext">
+          <label class="check"><input id="caseSensitive" type="checkbox"> Aa</label>
+          <span id="findResult" class="find-result">0 träffar</span>
+          <button id="findPrevious" title="Föregående träff">↑</button>
+          <button id="findNext" title="Nästa träff">↓</button>
+          <button id="replaceOne">Ersätt</button>
+          <button id="replaceAll">Ersätt alla</button>
+          <button id="closeFind" class="small-icon" aria-label="Stäng sök">×</button>
+        </div>
+
+        <div class="editor-wrap">
+          <div id="lineNumbers" class="line-numbers" aria-hidden="true">1</div>
+          <textarea id="editor" aria-label="Råtextredigerare" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="off" placeholder="Börja skriva…"></textarea>
+        </div>
+
+        <footer class="statusbar">
+          <span id="positionStatus">Rad 1, kol 1</span>
+          <span id="selectionStatus">0 markerade</span>
+          <span id="countStatus">0 ord · 0 tecken</span>
+          <span class="status-spacer"></span>
+          <button id="collaborationStatus" class="status-button collaboration-status" title="Samarbetsstatus"><span class="connection-dot"></span> Endast lokal</button>
+          <button id="wrapToggle" class="status-button" title="Växla radbrytning">Radbrytning: av</button>
+          <span>UTF-8</span>
+          <span>LF</span>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="settingsDialog">
+    <form method="dialog" class="dialog-content">
+      <div class="dialog-heading">
+        <div><span class="eyebrow">RAWPAD</span><h2>Inställningar</h2></div>
+        <button class="small-icon" value="close" aria-label="Stäng">×</button>
+      </div>
+      <label>Teckenstorlek
+        <input id="fontSize" type="range" min="12" max="24" step="1">
+        <output id="fontSizeValue">15 px</output>
+      </label>
+      <label>Tabbstorlek
+        <select id="tabSize">
+          <option value="2">2 mellanslag</option>
+          <option value="4">4 mellanslag</option>
+          <option value="8">8 mellanslag</option>
+        </select>
+      </label>
+      <label class="switch-row"><span>Automatisk indragning</span><input id="autoIndent" type="checkbox"></label>
+      <label class="switch-row"><span>Automatiska parenteser</span><input id="autoPairs" type="checkbox"></label>
+      <label class="switch-row"><span>Kontrollera stavning i råtext</span><input id="spellcheck" type="checkbox"></label>
+      <div class="dialog-actions">
+        <button id="clearDataButton" type="button" class="danger">Radera lokala dokument</button>
+        <button value="close" class="primary">Klart</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="serverFilesDialog" class="files-dialog">
+    <div class="dialog-content files-dialog-content">
+      <div class="dialog-heading">
+        <div><span class="eyebrow">XHUSERVER</span><h2>Serverfiler</h2></div>
+        <button id="closeServerFiles" class="small-icon" aria-label="Stäng">×</button>
+      </div>
+      <div id="serverFilesLogin" class="server-login">
+        <p>Ange RawPads separata administratörsnyckel. Nyckeln ger tillgång till D:, E:, F: och G: och sparas bara tills webbläsarfliken stängs.</p>
+        <input id="serverAdminKey" type="password" autocomplete="off" placeholder="Administratörsnyckel" aria-label="Administratörsnyckel">
+        <button id="connectServerFiles" class="primary">Lås upp serverfiler</button>
+        <p class="fine-print">Nyckeln finns på servern i <code>C:\ProgramData\RawPad\data\admin-key.txt</code>.</p>
+      </div>
+      <div id="serverFilesBrowser" class="server-browser" hidden>
+        <div id="driveButtons" class="drive-buttons"></div>
+        <div class="path-row">
+          <button id="serverFilesUp" title="En mapp upp">↑ Upp</button>
+          <button id="serverFilesRefresh" title="Uppdatera">↻</button>
+          <input id="serverCurrentPath" readonly aria-label="Aktuell sökväg">
+          <button id="lockServerFiles" title="Lås serverfiler">Lås</button>
+        </div>
+        <div class="file-list-heading"><span>Namn</span><span>Storlek</span><span>Ändrad</span><span></span></div>
+        <div id="serverFileList" class="server-file-list" role="list"></div>
+        <p class="fine-print">Dubbelklicka på en mapp för att öppna den eller på en text-/kodfil för att redigera. Använd nedladdningsknappen för andra filtyper.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="shareDialog">
+    <div class="dialog-content">
+      <div class="dialog-heading">
+        <div><span class="eyebrow">SAMREDIGERING</span><h2>Dela råtexten</h2></div>
+        <button id="closeShare" class="small-icon" aria-label="Stäng">×</button>
+      </div>
+      <div id="shareStartView" class="share-view">
+        <p>Skapa ett privat rum för det aktuella dokumentet. Alla med länken kan läsa och ändra texten i realtid.</p>
+        <button id="createRoomButton" class="primary wide-button">Skapa delningslänk</button>
+        <p class="fine-print">Länken innehåller en slumpad rumskod. Dela den bara med personer du litar på.</p>
+      </div>
+      <div id="shareActiveView" class="share-view" hidden>
+        <label class="share-label" for="shareUrl">Länk till rummet</label>
+        <div class="copy-row">
+          <input id="shareUrl" readonly aria-label="Delningslänk">
+          <button id="copyShareButton" class="primary">Kopiera</button>
+        </div>
+        <div class="room-state"><span class="connection-dot online"></span><span id="roomStateText">Ansluten</span></div>
+        <p class="fine-print">Länken fungerar direkt på nätverk där serveradressen kan nås. För åtkomst från internet krävs publik HTTPS/reverse proxy eller VPN.</p>
+        <button id="leaveRoomButton" class="danger">Lämna delat rum</button>
+      </div>
+    </div>
+  </dialog>
+
+  <input id="fileInput" type="file" accept="text/*,.md,.json,.js,.ts,.tsx,.jsx,.html,.css,.py,.ps1,.xml,.yaml,.yml,.toml,.ini,.log" hidden multiple>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
