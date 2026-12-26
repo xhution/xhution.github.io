@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Overlay för Destiny 2 på Windows: builds, loadouts, fusklappar för raids och dungeons, drops, jakt på god rolls och mobilen som andra skärm.">
+<title>xhu-d2-overlay</title>
+<link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--line:#262626;--panel:#0b0b0b;--text:#f6f6f6;--dim:#a6a6a6;--lime:#bffb04}
+*{box-sizing:border-box}html{background:#000;color-scheme:dark}
+body{margin:0;color:var(--text);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+main{width:min(960px,100% - 32px);margin:auto;padding:24px 0 48px}
+header{display:flex;align-items:center;gap:14px}header img{display:block}
+h1{font-size:26px;margin:0;letter-spacing:-.02em}h1 b{color:var(--lime);font-weight:inherit}
+h2{font-size:24px;letter-spacing:-.02em;margin:36px 0 10px}
+.lead{font-size:20px;margin:28px 0 20px;max-width:50ch}
+.get{display:inline-block;background:var(--lime);color:#000;font-weight:700;font-size:18px;text-decoration:none;padding:13px 24px;border-radius:9px}
+.get:hover{background:#d4ff4d}:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.small{color:var(--dim);font-size:14px;margin:10px 0 0;max-width:70ch;overflow-wrap:anywhere}
+figure{margin:28px 0 0}figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px}
+.two{display:grid;grid-template-columns:1fr 1.4fr;gap:16px;align-items:start}.two figure{margin:0}
+dl{margin:0;display:grid;grid-template-columns:200px 1fr}
+dt,dd{margin:0;padding:12px 0;border-top:1px solid var(--line)}dt{font-weight:600}dd{color:var(--dim)}
+li{margin:6px 0;max-width:68ch}ul,ol{padding-left:22px;margin:0}
+kbd{background:#1a1a1a;border:1px solid #333;border-radius:5px;padding:1px 6px;font-size:13px;color:#ddd}
+@media(max-width:700px){dl{grid-template-columns:1fr}dd{border:0;padding-top:0}dt{padding-bottom:2px}.get{display:block;text-align:center}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<header><img src="logo.png" width="52" height="52" alt=""><h1><b>xhu-</b>d2-overlay</h1></header>
+
+<p class="lead">Overlay för Destiny 2. Builds, loadouts, fusklappar och drops utan att du behöver Alt+Tab, och helt tyst när du spelar PvP.</p>
+<a class="get" href="../ladda-ner/xhu-d2-overlay.exe?v=1.8.1" download>Ladda ner för Windows</a>
+<p class="small">Version 1.8.1, 80 MB. Windows 10 eller 11 (64-bit). Ingen installation, du startar filen direkt. Inställningarna sparas på datorn och följer med till nästa version.</p>
+
+<figure><img src="oversikt.jpg?v=1.8.1" width="1500" height="900" alt="Overlayn med fliken Jakt: jakt på god rolls, städa vaulten och uppgraderingsplan"><figcaption class="small">Skärmbild med exempeldata.</figcaption></figure>
+
+<h2>Vad den gör</h2>
+<dl>
+<dt>Kommandoraden</dt><dd><kbd>Ctrl+Shift+Space</kbd> byter loadout, hämtar från Postmastern, visar fusklappen och flyttar eller sätter på föremål. Du skriver bara några bokstäver.</dd>
+<dt>Builds och loadouts</dt><dd>Räknar fram bästa armor av det du äger, sparar builds som loadouts i spelet och läser och skapar DIM-länkar.</dd>
+<dt>Fusklappar</dt><dd>För raids och dungeons. Visas av sig själva och tonas bort efter en stund. Du kan lägga till egna skärmbilder med callouts och dela dem med laget.</dd>
+<dt>Drops</dt><dd>Väntar tills aktiviteten är klar och kommer sedan som en sammanfattning med god rolls, skräp-rolls och knappar för att låsa, utrusta eller slänga.</dd>
+<dt>Jakt och vault</dt><dd>Jakt på god rolls med räknare och larm, förslag på vad du kan städa bort i vaulten och en uppgraderingsplan för dina material.</dd>
+<dt>Veckan och laget</dt><dd>Veckans aktiviteter, Xûr, raid-loot som är kvar per karaktär, ditt fireteam och vilka i klanen som är online.</dd>
+<dt>Stats</dt><dd>Rapport efter varje aktivitet, Trials-kort och motståndarnas stats efter PvP-matcher.</dd>
+<dt>Mobilen</dt><dd>Mobilen fungerar som andra skärm via QR-kod, på samma Wi-Fi. Det finns också ett OBS-läge för streaming och Discord-status.</dd>
+<dt>Två skärmar</dt><dd>Fäst overlayn som ett vanligt fönster 📌 och lägg den på din andra skärm.</dd>
+</dl>
+
+<div class="two" style="margin-top:28px">
+<figure><img src="sammanfattning.jpg?v=1.8.1" width="400" height="480" alt="Sammanfattning av drops efter Vault of Glass"><figcaption class="small">Drops efter en aktivitet.</figcaption></figure>
+<figure><img src="kommandorad.jpg?v=1.8.1" width="660" height="336" alt="Kommandoraden med Byt till Raid och sökträffar"><figcaption class="small">Kommandoraden.</figcaption></figure>
+</div>
+
+<h2>Kom igång</h2>
+<ol>
+<li>Ladda ner och starta filen. En XHU-ikon dyker upp vid klockan.</li>
+<li>Gå till <b>⚙ Inställningar</b> och fyll i ditt Bungie-namn och en gratis API-nyckel från bungie.net. Appen visar steg för steg hur du skaffar nyckeln.</li>
+<li>Logga in med Bungie under <b>Föremål → Builds</b> för inventory, loadouts och drops.</li>
+<li><kbd>Ctrl+Shift+D</kbd> öppnar och stänger overlayn.</li>
+</ol>
+
+<h2>Bra att veta</h2>
+<ul>
+<li>Overlayn läser inte spelets minne och lägger sig inte in i spelet. All data kommer från Bungies officiella API. Boss-damage läses genom att den filmar skärmen och läser siffrorna.</li>
+<li>Kör Destiny 2 i <b>Windowed Fullscreen</b> om du vill växla till overlayn eller till en annan skärm utan att spelet minimeras.</li>
+<li>Fusklapparnas texter är korta utkast. Rätta och fyll på med lagets egna callouts.</li>
+<li>Filen är inte kodsignerad, så Windows SmartScreen kan varna. Välj <b>Mer information → Kör ändå</b>.</li>
+</ul>
+<p class="small">SHA-256: 532380d1ce3f72689a294a6145f1dd08352199e87534c5cd7b84f3620e79b876</p>
+<p class="small">Inte kopplat till Bungie. Destiny är ett varumärke som tillhör Bungie, Inc.</p>
+</main></body></html>
