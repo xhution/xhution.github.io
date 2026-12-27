@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="xhu gaming server gör en gammal dator till en server som står på dygnet runt och pratar med xhu gaming OS: filer, besked, styrning från mobilen och väckning av speldatorn.">
+<title>xhu-gaming-server</title>
+<link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--line:#262626;--panel:#0b0b0b;--text:#f6f6f6;--dim:#a6a6a6;--lime:#bffb04}
+*{box-sizing:border-box}html{background:#000;color-scheme:dark}
+body{margin:0;color:var(--text);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+main{width:min(960px,100% - 32px);margin:auto;padding:24px 0 48px}
+header{display:flex;align-items:center;gap:14px}header img{display:block}
+h1{font-size:26px;margin:0;letter-spacing:-.02em}h1 b{color:var(--lime);font-weight:inherit}
+h2{font-size:24px;letter-spacing:-.02em;margin:36px 0 10px}
+a{color:var(--lime)}
+.lead{font-size:20px;margin:28px 0 20px;max-width:52ch}
+.get{display:inline-block;background:var(--lime);color:#000;font-weight:700;font-size:18px;text-decoration:none;padding:13px 24px;border-radius:9px}
+.get:hover{background:#d4ff4d}:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.alt{display:inline-block;margin-left:10px;color:var(--text);border:1px solid #3a3a3a;font-weight:600;font-size:16px;text-decoration:none;padding:12px 20px;border-radius:9px}
+.alt:hover{border-color:var(--lime)}
+.small{color:var(--dim);font-size:14px;margin:10px 0 0;max-width:70ch;overflow-wrap:anywhere}
+figure{margin:28px 0 0}figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px}
+.three{display:grid;grid-template-columns:1.1fr 1fr .62fr;gap:16px;align-items:start;margin-top:28px}.three figure{margin:0}
+dl{margin:0;display:grid;grid-template-columns:200px 1fr}
+dt,dd{margin:0;padding:12px 0;border-top:1px solid var(--line)}dt{font-weight:600}dd{color:var(--dim)}
+li{margin:6px 0;max-width:68ch}ul,ol{padding-left:22px;margin:0}
+b{color:var(--lime);font-weight:600}
+kbd{background:#1a1a1a;border:1px solid #333;border-radius:5px;padding:1px 6px;font-size:13px;color:#ddd}
+.three figure:last-child img{max-width:300px;margin:auto}
+@media(max-width:700px){dl{grid-template-columns:1fr}dd{border:0;padding-top:0}dt{padding-bottom:2px}.get,.alt{display:block;text-align:center;margin:10px 0 0}.three{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<header><img src="logo.png" width="52" height="52" alt=""><h1><b>xhu-</b>gaming-server</h1></header>
+
+<p class="lead">Gör en gammal dator till en server som står på dygnet runt och pratar med xhu gaming OS. Du parar ihop dem en gång, sedan sköter allt sig självt.</p>
+<a class="get" href="https://github.com/xhution/xhu-gaming-server#installera-på-en-riktig-dator-tex-msi-gt72">Så installerar du</a><a class="alt" href="https://github.com/xhution/xhu-gaming-server">GitHub</a>
+<p class="small">Installeras från <a href="../xhu-gaming-os/">xhu gaming OS</a>-USB:n. Kräver en dator med minst 32 GB disk, nätverkskabel och helst 8 GB RAM. Finns i två versioner: vanlig och med NVIDIA-drivrutinen 580 för GTX 900/1000.</p>
+
+<figure><img src="skarm.jpg" width="1500" height="844" alt="Serverns egen skärm: adress, parningskod, processor, minne, disk, anslutna enheter och senaste besked"><figcaption class="small">Serverns egen skärm. Skärmbild med exempeldata.</figcaption></figure>
+
+<h2>Vad den gör</h2>
+<dl>
+<dt>Parar ihop sig</dt><dd>Servern visar en sexsiffrig kod på skärmen. Du skriver koden i xhu gaming OS eller i mobilen, och sedan är de kopplade.</dd>
+<dt>Hittar varandra</dt><dd>Speldatorn hittar servern av sig själv i hemnätverket, även om servern får en ny adress. Tappas kontakten kopplar den upp sig igen när servern är tillbaka.</dd>
+<dt>Krypterat</dt><dd>Speldatorn kommer ihåg serverns fingeravtryck från ihopkopplingen. Svarar en annan dator på adressen skickas ingenting dit.</dd>
+<dt>Besked direkt</dt><dd>"Servern har startat", "Disken börjar bli full", "Servern är varm" och "Ny enhet parad" dyker upp på speldatorn inom en sekund.</dd>
+<dt>Filer i Dolphin</dt><dd>Servern dyker upp i Dolphins sidopanel utan lösenord. Högerklicka på en fil och välj <b>Skicka till xhu Server</b>.</dd>
+<dt>Styrs från mobilen</dt><dd>Webbsidan i mobilen visar hur servern mår. Därifrån kan du byta namn, uppdatera, starta om och stänga av den, och väcka speldatorn.</dd>
+<dt>Felsök</dt><dd>Ett klick kollar nätverk, brandvägg, kryptering, filer, väckning, klocka, disk och temperatur, och säger på svenska hur du rättar det som är fel.</dd>
+<dt>Sköter sig själv</dt><dd>Uppdaterar sig själv på natten och somnar inte när locket stängs. Den har inget skrivbord, så all kraft går till servern.</dd>
+</dl>
+
+<div class="three">
+<figure><img src="app.jpg" width="680" height="860" alt="xhu Server i xhu gaming OS: status, styr servern och felsök"><figcaption class="small">xhu Server i xhu gaming OS.</figcaption></figure>
+<figure><img src="installera.jpg" width="640" height="720" alt="Installera xhu gaming server: välj disk, version och bekräfta"><figcaption class="small">Installationen från xhu-USB:n.</figcaption></figure>
+<figure><img src="mobil.jpg" width="390" height="1242" alt="Serverns webbsida i mobilen"><figcaption class="small">Webbsidan i mobilen.</figcaption></figure>
+</div>
+
+<h2>Kom igång</h2>
+<ol>
+<li>Starta den gamla datorn från <b>xhu gaming OS-USB:n</b> och koppla in nätverkskabeln.</li>
+<li>Öppna <b>Portal → Hantera xhu → Installera xhu gaming server</b>. Välj disk och version, och skriv diskens namn för att bekräfta. Hela disken raderas.</li>
+<li>När terminalen säger <b>Klart</b>: ta ur USB-stickan och starta om. Skärmen visar adress och parningskod.</li>
+<li>På speldatorn: <b>Portal → Hantera xhu → xhu Server</b> och skriv koden. I mobilen: öppna adressen och skriv koden. Välj <b>Lägg till på hemskärmen</b> i Safari för att få den som en app.</li>
+</ol>
+
+<h2>Bra att veta</h2>
+<ul>
+<li>För NVIDIA-versionen behöver du stänga av <b>Secure Boot</b> i datorns BIOS.</li>
+<li>Om du vill väcka speldatorn: tryck <b>Låt servern väcka datorn</b> i xhu Server, slå på <b>Wake on LAN</b> i speldatorns BIOS och använd nätverkskabel.</li>
+<li>Vill du testa i VMware först, finns en färdig disk under <a href="https://github.com/xhution/xhu-gaming-server/actions">Actions</a> på GitHub. Kräver inloggning. Välj nätverk <b>Bridged</b>.</li>
+<li>Webbsidan i mobilen är okrypterad och bara till för hemnätverket. Öppna inte port 8484 mot internet.</li>
+<li>Logga in på servern med <kbd>Alt+F2</kbd>. Användaren är <b>xhu</b> och det tillfälliga lösenordet <b>xhu</b> måste bytas första gången.</li>
+</ul>
+<p class="small">Byggt på Fedora bootc. Öppen källkod på <a href="https://github.com/xhution/xhu-gaming-server">github.com/xhution/xhu-gaming-server</a>.</p>
+</main></body></html>
