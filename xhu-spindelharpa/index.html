@@ -72,11 +72,16 @@ dialog h2{margin:0 0 14px;font-size:26px;line-height:1.05;font-weight:900}
 .lv .ic{grid-row:span 2;width:62px;display:flex;flex-wrap:wrap;gap:3px;justify-content:center}.lv svg{width:26px;height:26px;fill:var(--c)}
 .lv small{font-size:14px;font-weight:500;color:var(--dim);line-height:1.3}
 .row{display:flex;gap:8px;margin-top:14px}.row button{flex:1}
+.opt{display:flex;align-items:center;gap:12px;min-height:48px;margin-top:12px;cursor:pointer;font-weight:700}
+.opt input{appearance:none;-webkit-appearance:none;flex:none;width:50px;height:30px;margin:0;border-radius:99px;background:#3a3a3a;position:relative;cursor:pointer;transition:background .15s}
+.opt input::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:translate .15s}
+.opt input:checked{background:var(--lime)}.opt input:checked::after{translate:20px;background:#000}
 details{margin-top:14px;border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:700;padding:14px 0 6px}details p{margin:0 0 10px;color:#d6d6d6}
 </style>
 <dialog id="menu" aria-labelledby="mt"><h2 id="mt">Nytt spel</h2><div class="lv" id="lv"></div>
+<label class="opt"><input type="checkbox" role="switch" id="free" checked>Dela ut även med tomma högar</label>
 <div class="row"><button id="restart">Börja om given</button><button id="close">Fortsätt spela</button></div>
-<details><summary>Så spelar du</summary><p>Bygg följder från kung ner till ess i samma färg. En hel följd plockas bort från bordet, och när alla åtta är borta har du vunnit.</p><p>Tryck på ett kort så flyttas det till bästa platsen, eller dra det dit du vill. Ett kort får ligga på vilket kort som helst som är ett steg högre, men bara följder i samma färg kan flyttas ihop.</p><p>Fyllda och mörka kort turas om i en följd, så ett fyllt kort passar alltid på ett mörkt och tvärtom. Spader är lime, hjärter röda, klöver vita och ruter blå.</p><p>Dela ut lägger ett nytt kort på varje hög. Alla tio högar måste ha minst ett kort först.</p><p>Du börjar med 500 poäng. Varje drag och ångring kostar 1, varje hel följd ger 100.</p></details></dialog>
+<details><summary>Så spelar du</summary><p>Bygg följder från kung ner till ess i samma färg. En hel följd plockas bort från bordet, och när alla åtta är borta har du vunnit.</p><p>Tryck på ett kort så flyttas det till bästa platsen, eller dra det dit du vill. Ett kort får ligga på vilket kort som helst som är ett steg högre, men bara följder i samma färg kan flyttas ihop.</p><p>Fyllda och mörka kort turas om i en följd, så ett fyllt kort passar alltid på ett mörkt och tvärtom. Spader är lime, hjärter röda, klöver vita och ruter blå.</p><p>Dela ut lägger ett nytt kort på varje hög. Med ”Dela ut även med tomma högar” på går det alltid. Stäng av det för den klassiska regeln, där alla tio högar måste ha minst ett kort först.</p><p>Du börjar med 500 poäng. Varje drag och ångring kostar 1, varje hel följd ger 100.</p></details></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),board=$('board'),R=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
@@ -85,7 +90,7 @@ const NAME=['spader','hjärter','klöver','ruter'];
 const P=['M12 1C9 6 2 9 2 14.500a4.700 4.700 0 0 0 8.300 3L8.500 23h7l-1.800-5.500a4.700 4.700 0 0 0 8.300-3C22 9 15 6 12 1Z','M12 22C5 16 1.500 12.500 1.500 8A5.500 5.500 0 0 1 12 5.500 5.500 5.500 0 0 1 22.500 8c0 4.500-3.500 8-10.500 14Z','M12 1a5 5 0 0 0-4.300 7.600A5 5 0 1 0 10.400 17L8.500 23h7l-1.900-6a5 5 0 1 0 2.700-8.400A5 5 0 0 0 12 1Z','M12 1 20.500 12 12 23 3.500 12Z'];
 const ico=(s,c='')=>`<svg viewBox="0 0 24 24" class="${c}" aria-hidden="true"><path d="${P[s]}"/></svg>`;
 const LV={1:{n:'En färg',t:'Lätt',s:[0]},2:{n:'Två färger',t:'Medel',s:[0,1]},4:{n:'Fyra färger',t:'Svår',s:[0,1,2,3]}};
-const KEY='xhu-spindel-v1',SKEY='xhu-spindel-stat-v1';
+const KEY='xhu-spindel-v1',SKEY='xhu-spindel-stat-v1',FKEY='xhu-spindel-fri-v1';
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let stat=load(SKEY)||{},G,els=[],pos=[],cur=null,hints=[],hi=0,geo={},drag=null,msgT,hintT;
 
@@ -170,7 +175,7 @@ function move(from,i,to){const b=snap(),run=G.cols[from].splice(i);G.cols[to].pu
 function count(){(stat[G.lv]??={p:0,v:0}).p++;store(SKEY,stat)}
 function dealRow(){
   if(!G.stock.length||G.won)return;
-  if(G.cols.some(c=>!c.length)){say('Fyll de tomma högarna först.');return}
+  if(!$('free').checked&&G.cols.some(c=>!c.length)){say('Fyll de tomma högarna först, eller ändra regeln under Nytt spel.');return}
   const b=snap(),st={};if(G.moves===0&&!G.hist.length)count();
   G.stock.splice(-10).forEach((id,i)=>{G.cols[i].push(id);G.up[id]=1;st[id]=i*35});commit(b,st);
 }
@@ -245,6 +250,7 @@ function menu(){
 }
 $('lv').onclick=e=>{const b=e.target.closest('button');if(b){$('menu').close();start(+b.dataset.l)}};
 $('restart').onclick=()=>{$('menu').close();start(G.lv,G.seed)};$('close').onclick=()=>$('menu').close();
+$('free').checked=load(FKEY)!==false;$('free').onchange=e=>store(FKEY,e.target.checked);
 $('new').onclick=menu;$('again').onclick=menu;$('undo').onclick=undo;$('hint').onclick=hint;$('deal').onclick=$('stockhit').onclick=dealRow;
 setInterval(()=>{if(G&&G.moves&&!G.won&&!document.hidden&&!$('menu').open){G.time++;clock();if(G.time%5===0)save()}},1000);
 addEventListener('pagehide',()=>G&&save());
