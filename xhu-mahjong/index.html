@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XHU Mahjong</title>
+<meta name="claude:search" content="Mahjong-patiens (Mahjong Solitaire, Shanghai) i webbläsaren på svenska. Spelaren plockar bort par av likadana fria brickor från en trave i flera lager, på tre banor, med tips, ångra och blanda. Ljusa brickor med färgade motiv på svart bord med limegröna detaljer och XHU GAMING-loggan.">
+<link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--lime:#bffb04;--ink:#f6f6f6;--dim:#b0b0b0;--line:#3a3a3a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#000;color:var(--ink);font:500 16px/1.45 Archivo,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button{font:700 15px/1 Archivo,system-ui,sans-serif;color:var(--ink);background:#0e0e0e;border:1px solid var(--line);border-radius:999px;min-height:46px;padding:0 16px;cursor:pointer;touch-action:manipulation}
+@media(hover:hover){button:hover{border-color:var(--lime)}}button:active{background:#2a2a2a}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+button:disabled{color:#858585;border-color:#2a2a2a;cursor:default}
+.main{background:var(--lime);color:#000;border-color:var(--lime)}.main:active{background:#a5da00}
+header{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:8px 16px;border-bottom:2px solid var(--lime);background:#000;z-index:2}
+header img{width:44px;height:44px;flex:none}header .main{order:2;min-height:44px}
+h1{margin:0;font-size:21px;line-height:1.05;font-weight:900;letter-spacing:-.01em;flex:1 0 auto}
+dl{display:flex;gap:18px;margin:0}dl div{display:flex;gap:6px;align-items:baseline}
+dt{color:var(--dim);font-size:14px}dd{margin:0;font-weight:900;font-size:18px;font-variant-numeric:tabular-nums}
+@media(max-width:620px){dl{order:3;flex:1 0 100%;justify-content:space-between;gap:12px}}
+#msg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;background:var(--ink);color:#000;font-weight:700;padding:12px 18px;border-radius:12px;width:max-content;max-width:calc(100% - 48px);text-align:center;pointer-events:none;opacity:0;transition:opacity .2s}#msg.on{opacity:1}
+dialog{width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px);background:#0e0e0e;color:var(--ink);border:2px solid var(--lime);border-radius:20px;padding:20px;overflow:auto}
+dialog::backdrop{background:#000c}dialog h2{margin:0 0 4px;font-size:26px;line-height:1.05;font-weight:900}#mp{margin:0 0 14px;color:#d6d6d6}
+.lv{display:grid;gap:8px}.lv button{display:grid;gap:4px;text-align:left;border-radius:14px;padding:13px 16px;font-size:17px}
+.lv button[aria-current=true]{border:2px solid var(--lime)}.lv small{font-size:14px;font-weight:500;color:var(--dim);line-height:1.3}
+.opt{display:flex;align-items:center;gap:12px;min-height:48px;margin-top:12px;cursor:pointer;font-weight:700}
+.opt input{appearance:none;-webkit-appearance:none;flex:none;width:50px;height:30px;margin:0;border-radius:99px;background:#3a3a3a;position:relative;cursor:pointer}
+.opt input::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:translate .15s}
+.opt input:checked{background:var(--lime)}.opt input:checked::after{translate:20px;background:#000}
+#close{width:100%;margin-top:12px}details{margin-top:12px;border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:700;padding:14px 0 6px}details p{margin:0 0 10px;color:#d6d6d6}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><img src="logo.png" alt="XHU Gaming"><h1>Mahjong</h1><button id="new" class="main">Nytt spel</button>
+<dl><div><dt>Kvar</dt><dd id="left">0</dd></div><div><dt>Möjliga par</dt><dd id="pairs">0</dd></div><div><dt>Tid</dt><dd id="time">0:00</dd></div></dl></header>
+<style>
+main{flex:1;position:relative;overflow:hidden;background:#050505}
+#b{position:absolute;left:0;top:0;touch-action:manipulation}
+.t{position:absolute;padding:0;min-height:0;width:var(--w);height:var(--h);border:1px solid #6b8b0c;border-radius:calc(var(--w)*.13);background:#fbfbf6;box-shadow:1px 1px 0 #d9d9cc,calc(var(--d)*.5) calc(var(--d)*.5) 0 #d0d0c2,var(--d) var(--d) 0 #7ea300,calc(var(--d)*1.6) calc(var(--d)*1.6) 0 #0007;transition:opacity .22s,scale .22s;cursor:pointer}
+.t svg{display:block;width:100%;height:100%;pointer-events:none}
+.t.lock{background:#a3a39c;border-color:#4d6409;box-shadow:1px 1px 0 #8f8f86,calc(var(--d)*.5) calc(var(--d)*.5) 0 #85857b,var(--d) var(--d) 0 #526b00,calc(var(--d)*1.6) calc(var(--d)*1.6) 0 #0007;cursor:default}
+.t:active{background:#fff}.t.sel{background:var(--lime);border-color:#000}.t.hint{background:#ffd84a;animation:hb .4s 4 alternate}@keyframes hb{to{scale:1.07}}
+.t.gone{opacity:0;scale:1.35;pointer-events:none}.t.no{animation:no .25s}@keyframes no{25%{translate:-4px}75%{translate:4px}}
+footer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));width:100%;max-width:560px;margin:0 auto}footer button{padding:0}
+</style>
+<main id="m"><div id="b"></div></main>
+<footer><button id="undo">Ångra</button><button id="hint">Tips</button><button id="mix">Blanda</button></footer>
+<div id="msg" role="status"></div>
+<dialog id="menu" aria-labelledby="mt"><h2 id="mt">Nytt spel</h2><p id="mp"></p><div class="lv" id="lv"></div><label class="opt"><input type="checkbox" role="switch" id="dim" checked>Tona ner låsta brickor</label><button id="close">Fortsätt spela</button>
+<details><summary>Så spelar du</summary><p>Plocka bort alla brickor, två likadana i taget. En bricka är fri när ingen ligger ovanpå den och när dess vänstra eller högra sida är öppen.</p><p>Tryck på en fri bricka och sedan på dess tvilling. De fyra blommorna passar ihop med varandra, och de fyra årstiderna likaså.</p><p>Varje bana går att klara från början. Tar paren slut kan du ångra eller blanda om brickorna som är kvar.</p></details></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const fmt=t=>`${t/60|0}:${String(t%60).padStart(2,'0')}`;let msgT;
+function say(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(msgT);msgT=setTimeout(()=>m.classList.remove('on'),2200)}
+const KEY='xhu-mahjong-v1',SKEY='xhu-mahjong-stat-v1';let G,stat=load(SKEY)||{};
+const save=()=>G&&store(KEY,G),rec=l=>stat[l]??={p:0,v:0};
+function menu(h='Nytt spel',p=''){
+  $('mt').textContent=h;$('mp').textContent=p;$('mp').hidden=!p;
+  $('lv').innerHTML=Object.entries(LV).map(([l,v])=>{const s=stat[l];return`<button data-l="${l}" aria-current="${l===G.lv}">${v.n}<small>${v.t}. ${s?.p?`${+s.v} av ${+s.p} vunna${s.v?`, snabbast ${fmt(+s.t)}`:''}`:'Inte spelad än'}</small></button>`}).join('');
+  $('close').textContent=G.over?'Visa brädet':'Fortsätt spela';if(!$('menu').open)$('menu').showModal();
+}
+function finish(won){const s=rec(G.lv);let best=false;if(won){s.v++;best=!s.t||G.time<s.t;if(best)s.t=G.time}store(SKEY,stat);save();return best}
+$('lv').onclick=e=>{const b=e.target.closest('button');if(b){$('menu').close();start(b.dataset.l)}};
+$('close').onclick=()=>$('menu').close();$('new').onclick=()=>menu();
+setInterval(()=>{if(G&&G.on&&!G.over&&!document.hidden&&!$('menu').open){G.time++;$('time').textContent=fmt(G.time);if(G.time%5===0)save()}},1000);
+addEventListener('pagehide',save);
+// Platser i halva brickor: [x, y, lager]
+const rect=(x,y,w,h,z)=>Array.from({length:w*h},(_,i)=>[(x+i%w)*2,(y+(i/w|0))*2,z]),row=(x,n,y,z)=>rect(x,y,n,1,z);
+const LV={l:{n:'Lätt',t:'Liten pyramid, 72 brickor',m:[...rect(0,0,6,7,0),...rect(1,1,4,5,1),...rect(2,1,2,5,2)]},
+ m:{n:'Medel',t:'Stor pyramid, 144 brickor',m:[...rect(0,0,8,9,0),...rect(1,1,6,7,1),...rect(2,2,4,5,2),...rect(3,2,2,5,3)]},
+ s:{n:'Svår',t:'Sköldpaddan, 144 brickor. Bäst på dator eller med mobilen på bredden',m:[...row(1,12,0,0),...row(3,8,1,0),...row(2,10,2,0),...row(1,12,3,0),...row(1,12,4,0),...row(2,10,5,0),...row(3,8,6,0),...row(1,12,7,0),[0,7,0],[26,7,0],[28,7,0],...rect(4,1,6,6,1),...rect(5,2,4,4,2),...rect(6,3,2,2,3),[13,7,4]]}};
+// Motiv 0-8 cirklar, 9-17 bambu, 18-26 tecken, 27-30 vindar, 31-33 drakar, 34-37 blommor, 38-41 årstider
+const R='#d42a2a',GR='#12803c',BL='#1c55c4',K='#1a1a1a',PT={1:[[30,40]],2:[[30,22],[30,58]],3:[[15,18],[30,40],[45,62]],4:[[17,22],[43,22],[17,58],[43,58]],5:[[16,19],[44,19],[30,40],[16,61],[44,61]],6:[[18,17],[42,17],[18,42],[42,42],[18,63],[42,63]],7:[[13,14],[30,21],[47,28],[18,46],[42,46],[18,65],[42,65]],8:[[18,13],[42,13],[18,31],[42,31],[18,49],[42,49],[18,67],[42,67]],9:[[13,17],[30,17],[47,17],[13,40],[30,40],[47,40],[13,63],[30,63],[47,63]]};
+const txt=(s,y,z,c,f='"Songti SC","Hiragino Mincho ProN","Noto Serif CJK SC","SimSun","Microsoft YaHei",serif')=>`<text x="30" y="${y}" text-anchor="middle" font-size="${z}" font-weight="900" fill="${c}" font-family='${f}'>${s}</text>`;
+const num=(s,c)=>`<text x="5" y="15" font-size="14" font-weight="900" fill="${c}" font-family="Archivo,system-ui,sans-serif">${s}</text>`;
+function face(k){let o='';
+  if(k<9){const n=k+1,r=n===1?21:n<4?10.5:n<7?9.5:n<8?8.3:n<9?8:7.8;o=PT[n].map(([x,y],i)=>{const c=n===1?R:[BL,GR,R][n===9?(i/3|0):n===7?(i<3?1:2):n===6?(i<2?1:2):n===3?i:n===5&&i===2?2:n===2?i:i%4===0||i%4===3?0:1];return`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x}" cy="${y}" r="${r*.55}" fill="none" stroke="#fff" stroke-width="${r*.2}"/>`}).join('')}
+  else if(k<18){const n=k-8;if(n===1)o=`<path d="M30 74V34" stroke="${GR}" stroke-width="6" stroke-linecap="round"/><path d="M30 44C12 44 8 26 10 12 24 14 32 26 30 44Z" fill="${GR}"/><path d="M30 52C48 52 53 36 51 22 37 24 29 34 30 52Z" fill="#35a85c"/><circle cx="30" cy="12" r="6" fill="${R}"/>`;
+    else{const h=n<4?26:n<7?20:n<8?16:14;o=PT[n].map(([x,y],i)=>{const c=(n===5&&i===2)||(n===7&&i<3)||(n===9&&i%3===1)?R:n===3&&i===1?BL:GR;return`<rect x="${x-4}" y="${y-h/2}" width="8" height="${h}" rx="3.500" fill="${c}"/><path d="M${x-5} ${y}h10" stroke="#fff" stroke-width="2"/>`}).join('')}}
+  else if(k<27){const n=k-18;o=txt('一二三四五六七八九'[n],36,30,BL)+txt('萬',70,31,R)+num(n+1,K)}
+  else if(k<31)o=txt('東南西北'[k-27],62,46,K)+num('ÖSVN'[k-27],K);
+  else if(k===31)o=txt('中',62,50,R);else if(k===32)o=txt('發',62,48,GR);
+  else if(k===33)o=`<rect x="11" y="13" width="38" height="54" rx="4" fill="none" stroke="${BL}" stroke-width="6"/><rect x="20" y="22" width="20" height="36" rx="2" fill="none" stroke="${BL}" stroke-width="2.500"/>`;
+  else if(k<38){const c=['#e0408a','#e07a00','#8a3fd1',R][k-34];o=[0,1,2,3,4].map(i=>`<ellipse cx="30" cy="27" rx="8.500" ry="13" fill="${c}" transform="rotate(${i*72} 30 40)"/>`).join('')+'<circle cx="30" cy="40" r="7" fill="#ffd21f"/>'+num(k-33,c)}
+  else{const i=k-38;o=['<path d="M30 70V38" stroke="#12803c" stroke-width="5" stroke-linecap="round"/><path d="M30 48C14 48 10 34 11 24 24 25 31 34 30 48Z" fill="#35a85c"/><path d="M30 42C44 42 50 30 49 18 37 20 30 28 30 42Z" fill="#12803c"/>','<circle cx="30" cy="43" r="12" fill="#f0a000"/>'+[0,1,2,3,4,5,6,7].map(a=>`<path d="M30 25v-6" stroke="#f0a000" stroke-width="5" stroke-linecap="round" transform="rotate(${a*45} 30 43)"/>`).join(''),'<path d="M30 20C48 30 50 48 30 64 10 48 12 30 30 20Z" fill="#d2601a"/><path d="M30 32v40M30 46l9-7M30 54l-9-7" stroke="#7d3206" stroke-width="3" fill="none" stroke-linecap="round"/>',[0,60,120].map(a=>`<path d="M30 22v42M24 27l6 6 6-6M24 59l6-6 6 6" stroke="#2b8fd6" stroke-width="4" fill="none" stroke-linecap="round" transform="rotate(${a} 30 43)"/>`).join('')][i]+num('VSHV'[i],K)}
+  return`<svg viewBox="0 0 60 80" aria-hidden="true">${o}</svg>`}
+const NM=k=>k<9?`Cirkel ${k+1}`:k<18?`Bambu ${k-8}`:k<27?`Tecken ${k-17}`:k<31?['Östan','Sunnan','Västan','Nordan'][k-27]:k<34?['Röd drake','Grön drake','Vit drake'][k-31]:k<38?`Blomma ${k-33}`:['Vår','Sommar','Höst','Vinter'][k-38];
+const grp=k=>k>37?99:k>33?98:k;
+const Bd=$('b'),M=$('m');let els=[],sel=-1,hi=0,hT;
+const valid=g=>g&&LV[g.lv]&&g.k?.length===LV[g.lv].m.length&&g.on1?.length===g.k.length;
+const pos=()=>LV[G.lv].m,free=(i,on,P=pos())=>{const[x,y,z]=P[i];let l=false,r=false;for(let j=0;j<P.length;j++){if(!on[j]||j===i)continue;const[a,b,c]=P[j];if(Math.abs(b-y)>1)continue;if(c===z+1&&Math.abs(a-x)<2)return false;if(c===z){if(a===x-2)l=true;if(a===x+2)r=true}}return!(l&&r)};
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+// Lägger ut paren baklänges så att det alltid finns en lösning
+function deal(P,on0,pairs){for(let t=0;t<400;t++){const on=on0.slice(),k=Array(P.length).fill(-1),q=mix(pairs.slice());let good=true;
+  while(q.length){const f=mix(P.map((_,i)=>i).filter(i=>on[i]&&free(i,on,P)));if(f.length<2){good=false;break}f.sort((a,b)=>P[b][2]-P[a][2]+(Math.random()-.5)*3);const[a,b]=q.pop();k[f[0]]=a;k[f[1]]=b;on[f[0]]=on[f[1]]=0}
+  if(good)return k}return null}
+function start(l){const P=LV[l].m,on=Array(P.length).fill(1);let q=[];for(let k=0;k<34;k++)q.push([k,k],[k,k]);const f=mix([34,35,36,37]),s=mix([38,39,40,41]);q.push([f[0],f[1]],[f[2],f[3]],[s[0],s[1]],[s[2],s[3]]);
+  q=mix(q).slice(0,P.length/2);G={lv:l,k:deal(P,on,q),on1:on,h:[],time:0,on:false,over:0,tips:0,mixes:0};open();save()}
+function open(){sel=-1;Bd.innerHTML='';const P=pos();els=[];P.map((_,i)=>i).sort((a,b)=>P[a][2]-P[b][2]||P[a][0]+P[a][1]-P[b][0]-P[b][1]).forEach((i,n)=>{const e=document.createElement('button');e.dataset.i=i;e.style.zIndex=n;Bd.append(e);els[i]=e});faces();fit();draw()}
+const faces=()=>els.forEach((e,i)=>{e.innerHTML=face(G.k[i])});
+function fit(){const P=pos(),X=Math.max(...P.map(p=>p[0]))/2+1,Y=Math.max(...P.map(p=>p[1]))/2+1,Z=Math.max(...P.map(p=>p[2]));
+  const aw=M.clientWidth-12,ah=M.clientHeight-14;let w=Math.min(aw/(X+.11*(Z+1)),ah/(Y*1.33+.11*(Z+1)),78);const h=w*1.33,d=Math.max(2,w*.1),ox=(M.clientWidth-X*w-d+Z*d)/2,oy=(M.clientHeight-Y*h-d+Z*d)/2;
+  Bd.style.setProperty('--w',w-1+'px');Bd.style.setProperty('--h',h-1+'px');Bd.style.setProperty('--d',d+'px');
+  P.forEach(([x,y,z],i)=>{els[i].style.left=ox+x/2*w-z*d+'px';els[i].style.top=oy+y/2*h-z*d+'px'})}
+function pairs(){const f=els.map((_,i)=>i).filter(i=>G.on1[i]&&free(i,G.on1)),o=[];f.forEach((a,x)=>f.slice(x+1).forEach(b=>grp(G.k[a])===grp(G.k[b])&&o.push([a,b])));return o}
+function draw(){const dim=$('dim').checked;els.forEach((e,i)=>{const on=G.on1[i],f=on&&free(i,G.on1);e.className='t'+(on?'':' gone')+(on&&!f&&dim?' lock':'')+(i===sel?' sel':'');e.tabIndex=f?0:-1;e.ariaLabel=NM(G.k[i])+(f?'':', låst')});
+  const n=G.on1.filter(Boolean).length,p=G.over?0:pairs().length;$('left').textContent=n;$('pairs').textContent=p;$('time').textContent=fmt(G.time);$('undo').disabled=!G.h.length||!!G.over;$('mix').disabled=$('hint').disabled=!!G.over;return p}
+function begin(){if(!G.on){G.on=true;rec(G.lv).p++;store(SKEY,stat)}}
+Bd.onclick=e=>{const t=e.target.closest('.t');if(!t||G.over)return;const i=+t.dataset.i;if(!G.on1[i])return;
+  if(!free(i,G.on1)){t.classList.remove('no');void t.offsetWidth;t.classList.add('no');return}
+  if(sel===i)sel=-1;else if(sel>=0&&grp(G.k[sel])===grp(G.k[i])){begin();G.h.push([sel,i]);G.on1[sel]=G.on1[i]=0;sel=-1;const p=draw();
+    if(!G.on1.some(Boolean)){G.over=1;const b=finish(true);setTimeout(()=>G.over&&menu('Alla brickor borta!',`Klart på ${fmt(G.time)}${b?', ditt nya rekord på banan':''}. Tips: ${G.tips}, blandningar: ${G.mixes}.`),500);draw()}
+    else{if(!p)say('Inga par kvar. Blanda eller ångra.');save()}return}
+  else sel=i;draw()};
+$('undo').onclick=()=>{const p=G.h.pop();if(p){p.forEach(i=>G.on1[i]=1);sel=-1;draw();save()}};
+$('hint').onclick=()=>{const p=pairs();if(!p.length){say('Inga par kvar. Blanda eller ångra.');return}sel=-1;draw();G.tips++;p[hi++%p.length].forEach(i=>els[i].classList.add('hint'));clearTimeout(hT);hT=setTimeout(()=>els.forEach(e=>e.classList.remove('hint')),1700)};
+$('mix').onclick=()=>{const g={};G.k.forEach((k,i)=>G.on1[i]&&(g[grp(k)]??=[]).push(k));const q=Object.values(g).flatMap(a=>Array.from({length:a.length/2},(_,i)=>[a[2*i],a[2*i+1]])),k=deal(pos(),G.on1,q);
+  if(!k){say('Det går inte att blanda så att paren går ut. Ångra några drag först.');return}begin();G.k=G.k.map((o,i)=>G.on1[i]?k[i]:o);G.h=[];G.mixes++;sel=-1;faces();draw();save();say('Blandat!')};
+$('dim').checked=load('xhu-mahjong-dim-v1')!==false;$('dim').onchange=e=>{store('xhu-mahjong-dim-v1',e.target.checked);draw()};
+addEventListener('keydown',e=>{if($('menu').open||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(k==='u'||k==='z')$('undo').click();else if(k==='h')$('hint').click();else if(k==='n')menu();else if(k==='escape'){sel=-1;draw()}});
+const ro=new ResizeObserver(()=>G&&fit());ro.observe(M);
+let begun=false;function boot(d){if(begun)return;begun=true;const g=valid(d?.g)?d.g:load(KEY);if(valid(g)&&!g.over){G=g;open()}else start(valid(g)?g.lv:'l')}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({g:G}));hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
