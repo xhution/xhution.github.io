@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XHU Spindelharpa</title>
+<meta name="claude:search" content="Spindelharpa (Spider Solitaire), ett patiensspel i webbläsaren på svenska. Spelaren drar eller trycker på kort för att bygga följder från kung till ess, med en, två eller fyra färger, ångra, tips och statistik. Svart bord med limegröna och vita kort och XHU GAMING-loggan på kortens baksida.">
+<link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,700;0,900;1,900&display=swap">
+<style>
+:root{color-scheme:dark;--lime:#bffb04;--ink:#f6f6f6;--dim:#b0b0b0;--line:#3a3a3a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#000;color:var(--ink);font:500 16px/1.45 Archivo,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:700 15px/1 Archivo,system-ui,sans-serif;color:var(--ink);background:#0e0e0e;border:1px solid var(--line);border-radius:999px;min-height:46px;padding:0 16px;cursor:pointer;touch-action:manipulation}
+button:hover{border-color:var(--lime)}button:active{background:#2a2a2a}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+button:disabled{color:#858585;border-color:#2a2a2a;cursor:default}
+.main{background:var(--lime);color:#000;border-color:var(--lime)}.main:active{background:#a5da00}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.main:disabled{background:#0e0e0e;border-color:#2a2a2a;color:#858585}
+</style></head><body>
+<style>
+header{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;padding:8px 16px;border-bottom:2px solid var(--lime)}
+header img{width:44px;height:44px;flex:none}
+h1{margin:0;font-size:21px;line-height:1.05;font-weight:900;letter-spacing:-.01em;flex:1 0 auto}
+dl{display:flex;gap:18px;margin:0}dl div{display:flex;gap:6px;align-items:baseline}
+dt{color:var(--dim);font-size:14px}dd{margin:0;font-weight:900;font-size:18px;font-variant-numeric:tabular-nums}
+@media(max-width:560px){header img{width:38px;height:38px}dl{gap:12px}dt{font-size:13px}dd{font-size:16px}h1{font-size:18px}dl{flex:1 0 100%;justify-content:space-between}}
+</style>
+<header><img src="logo.png" alt="XHU Gaming"><h1>Spindelharpa</h1>
+<dl><div><dt>Poäng</dt><dd id="score">500</dd></div><div><dt>Drag</dt><dd id="moves">0</dd></div><div><dt>Tid</dt><dd id="time">0:00</dd></div></dl></header>
+<style>
+main{flex:1;position:relative;overflow:hidden}
+#art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#board{position:absolute;inset:0;touch-action:none}
+.slot{position:absolute;left:0;top:0;width:var(--w);height:var(--h);border:1.5px dashed var(--line);border-radius:var(--r)}
+.slot.hint{border:2px solid var(--lime);background:#1b2400}
+#stockhit{position:absolute;padding:0;min-height:0;background:none;border:0;border-radius:var(--r);z-index:900}
+.card{position:absolute;left:0;top:0;width:var(--w);height:var(--h);border-radius:var(--r);border:1px solid #4a4a4a;background:#1c1c1c;color:var(--ink);transition:transform .24s cubic-bezier(.2,.8,.3,1);will-change:transform;cursor:pointer;overflow:hidden;box-shadow:0 -1px 0 #000}
+.card.lime{color:var(--lime)}
+.card.lock{background:#0e0e0e;border-color:#333}
+.card.drag{transition:none;cursor:grabbing;border-color:var(--lime)}
+.card.hint,.card.cur{border-color:var(--lime);box-shadow:inset 0 0 0 2px var(--lime)}
+.card.hint{background:#1b2400}
+.card.down{background:#000 url(logo.png) center/86% no-repeat;border-color:#5f7d02;cursor:default}
+.card.down>*{display:none}
+.card b{position:absolute;left:8%;top:calc(var(--w)*.06);font-size:calc(var(--w)*.46);line-height:1;font-weight:900;letter-spacing:-.06em}
+.card b.ten{letter-spacing:-.1em;font-size:calc(var(--w)*.41);left:5%}
+.card svg{position:absolute;fill:currentColor}
+.card .s{right:7%;top:calc(var(--w)*.1);width:36%;height:calc(var(--w)*.36)}
+.card .p{left:22%;bottom:9%;width:56%;height:calc(var(--w)*.56)}
+.card i{position:absolute;inset:auto 0 5%;text-align:center;font-size:calc(var(--w)*.74);line-height:1;font-weight:900;padding-right:6%}
+.no{animation:no .28s}@keyframes no{25%{translate:-5px}75%{translate:5px}}
+#msg{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:2000;background:var(--ink);color:#000;font-weight:700;padding:10px 16px;border-radius:12px;width:max-content;max-width:calc(100% - 32px);text-align:center;pointer-events:none;opacity:0;transition:opacity .2s}
+#msg.on{opacity:1}
+#win{position:absolute;inset:0;z-index:3000;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center}
+#win[hidden]{display:none}#win h2{margin:0;font-size:36px;line-height:1.05;font-weight:900;color:var(--lime)}#win p{margin:0 0 8px;max-width:210px}
+footer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));max-width:720px;width:100%;margin:0 auto}
+footer button{padding:0 4px}
+</style>
+<main><svg id="art" viewBox="-256 -256 512 512" preserveAspectRatio="xMidYMid slice" fill="none" stroke-linecap="round" aria-hidden="true"><circle r="236" stroke="#1a2300" stroke-width="13"/><path d="M-128-88A155 155 0 0 1 128-88M-102 118A155 155 0 0 0 102 118" stroke="#1d1d1d" stroke-width="3"/><path d="M-196-46A205 205 0 0 0-187 80M196-46A205 205 0 0 1 187 80" stroke="#1f2a00" stroke-width="7"/><g stroke="#202020" stroke-width="6"><circle r="42"/><path d="M0-68V-28M0 68V28M-68 0H-28M68 0H28"/></g><circle r="5" fill="#2c3b00"/></svg>
+<div id="board" tabindex="0" role="application" aria-label="Spelbord. Piltangenter väljer kort, Enter flyttar, D delar ut, U ångrar, H ger tips."><button id="stockhit" aria-label="Dela ut tio kort"></button></div>
+<div id="msg" role="status"></div>
+<div id="win" hidden><h2>Du vann!</h2><p id="wintext"></p><button class="main" id="again">Spela igen</button></div></main>
+<footer><button id="new">Nytt spel</button><button id="undo">Ångra</button><button id="hint">Tips</button><button id="deal" class="main">Dela ut</button></footer>
+<style>
+dialog{width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px);background:#0e0e0e;color:var(--ink);border:2px solid var(--lime);border-radius:20px;padding:20px;overflow:auto}
+dialog::backdrop{background:#000c}
+dialog h2{margin:0 0 14px;font-size:26px;line-height:1.05;font-weight:900}
+.lv{display:grid;gap:8px}.lv button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;align-items:center;text-align:left;border-radius:14px;padding:12px 14px;font-size:17px;width:100%}
+.lv button[aria-current=true]{border:2px solid var(--lime)}
+.lv .ic{grid-row:span 2;width:62px;display:flex;flex-wrap:wrap;gap:3px;justify-content:center}.lv svg{width:26px;height:26px;fill:var(--ink)}.lv svg.lime{fill:var(--lime)}
+.lv small{font-size:14px;font-weight:500;color:var(--dim);line-height:1.3}
+.row{display:flex;gap:8px;margin-top:14px}.row button{flex:1}
+details{margin-top:14px;border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:700;padding:14px 0 6px}details p{margin:0 0 10px;color:#d6d6d6}
+</style>
+<dialog id="menu" aria-labelledby="mt"><h2 id="mt">Nytt spel</h2><div class="lv" id="lv"></div>
+<div class="row"><button id="restart">Börja om given</button><button id="close">Fortsätt spela</button></div>
+<details><summary>Så spelar du</summary><p>Bygg följder från kung ner till ess i samma färg. En hel följd plockas bort från bordet, och när alla åtta är borta har du vunnit.</p><p>Tryck på ett kort så flyttas det till bästa platsen, eller dra det dit du vill. Ett kort får ligga på vilket kort som helst som är ett steg högre, men bara följder i samma färg kan flyttas ihop.</p><p>Dela ut lägger ett nytt kort på varje hög. Alla tio högar måste ha minst ett kort först.</p><p>Du börjar med 500 poäng. Varje drag och ångring kostar 1, varje hel följd ger 100.</p></details></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),board=$('board'),R=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+// Färger: 0 spader, 1 hjärter, 2 klöver, 3 ruter. Spader och klöver är lime, hjärter och ruter vita.
+const NAME=['spader','hjärter','klöver','ruter'];
+const P=['M12 1C9 6 2 9 2 14.500a4.700 4.700 0 0 0 8.300 3L8.500 23h7l-1.800-5.500a4.700 4.700 0 0 0 8.300-3C22 9 15 6 12 1Z','M12 22C5 16 1.500 12.500 1.500 8A5.500 5.500 0 0 1 12 5.500 5.500 5.500 0 0 1 22.500 8c0 4.500-3.500 8-10.500 14Z','M12 1a5 5 0 0 0-4.300 7.600A5 5 0 1 0 10.400 17L8.500 23h7l-1.900-6a5 5 0 1 0 2.700-8.400A5 5 0 0 0 12 1Z','M12 1 20.500 12 12 23 3.500 12Z'];
+const ico=(s,c='')=>`<svg viewBox="0 0 24 24" class="${c}" aria-hidden="true"><path d="${P[s]}"/></svg>`;
+const LV={1:{n:'En färg',t:'Lätt',s:[0]},2:{n:'Två färger',t:'Medel',s:[0,1]},4:{n:'Fyra färger',t:'Svår',s:[0,1,2,3]}};
+const KEY='xhu-spindel-v1',SKEY='xhu-spindel-stat-v1';
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let stat=load(SKEY)||{},G,els=[],pos=[],cur=null,hints=[],hi=0,geo={},drag=null,msgT,hintT;
+
+// Kort-id 0-103. deck[id]={s,r}. Kolumnerna lagrar id, G.up[id]=1 när kortet är vänt.
+const deckFor=l=>Array.from({length:104},(_,i)=>({r:i%13+1,s:LV[l].s[(i/13|0)%l]}));
+let deck=[];
+function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function fresh(lv,seed=Math.random()*2**31|0){
+  const o=[...Array(104).keys()],rnd=rng(seed);
+  for(let i=103;i>0;i--){const j=rnd()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}
+  const cols=Array.from({length:10},()=>[]),up=Array(104).fill(0);
+  for(let i=0;i<54;i++)cols[i%10].push(o[i]);
+  cols.forEach(c=>up[c.at(-1)]=1);
+  return{lv,seed,cols,up,stock:o.slice(54),done:[],score:500,moves:0,time:0,won:false,hist:[]}
+}
+const snap=()=>JSON.stringify([G.cols,G.up,G.stock,G.done,G.score]);
+const save=()=>store(KEY,{...G,hist:G.hist.slice(-40)});
+
+function build(){
+  deck=deckFor(G.lv);els.forEach(e=>e.remove());pos=[];
+  els=deck.map((c,id)=>{const e=document.createElement('div');e.dataset.id=id;
+    e.innerHTML=`<b${c.r===10?' class="ten"':''}>${R[c.r]}</b>${ico(c.s,'s')}${c.r>10?`<i>${R[c.r]}</i>`:ico(c.s,'p')}`;board.append(e);return e});
+}
+const slots=Array.from({length:18},(_,i)=>{const e=document.createElement('div');e.className='slot';if(i<10)e.dataset.col=i;board.prepend(e);return e});
+
+function measure(){
+  const W=board.clientWidth,H=board.clientHeight,gap=W<560?3:Math.min(14,W*.012),pad=W<560?4:16;
+  const w=Math.floor(Math.min((W-pad*2-gap*9)/10,H*.15,112)),h=Math.round(w*1.42),x0=(W-w*10-gap*9)/2;
+  geo={W,H,w,h,gap,x0,top:h+22};
+  board.style.setProperty('--w',w+'px');board.style.setProperty('--h',h+'px');board.style.setProperty('--r',Math.max(4,w*.09)+'px');
+}
+const colX=c=>geo.x0+c*(geo.w+geo.gap);
+const put=(e,x,y,rot=0)=>e.style.transform=`translate(${x}px,${y}px)`+(rot?` rotate(${rot}deg)`:'');
+function place(id,x,y,z,delay=0){
+  const e=els[id],p=pos[id];
+  if(!p||p.x!==x||p.y!==y){e.style.transitionDelay=delay+'ms';put(e,x,y);
+    if(p){e.style.zIndex=z+500;clearTimeout(e.t);e.t=setTimeout(()=>e.style.zIndex=pos[id].z,260+delay)}}
+  if(!p||(p.x===x&&p.y===y))e.style.zIndex=z;
+  pos[id]={x,y,z};
+}
+const runStart=c=>{let i=c.length-1;while(i>0&&G.up[c[i-1]]&&deck[c[i-1]].s===deck[c[i]].s&&deck[c[i-1]].r===deck[c[i]].r+1)i--;return i};
+function draw(stag={}){
+  const {w,h,top,H}=geo;
+  G.cols.forEach((c,ci)=>{
+    put(slots[ci],colX(ci),top);
+    const rs=runStart(c),ups=c.filter((id,i)=>G.up[id]&&i<c.length-1).length,dn=c.length-1-ups;
+    let d=h*.17,u=Math.min(h*.62,Math.max(h*.36,24));const room=H-top-h-10,need=Math.max(0,dn)*d+ups*u;
+    if(need>room&&need>0){d=Math.min(d,Math.max(4,h*.09));u=ups?Math.min(u,(room-Math.max(0,dn)*d)/ups):u}
+    let y=top;c.forEach((id,i)=>{const up=G.up[id];cls(id,up,i<rs);place(id,colX(ci),Math.round(y),i+1,stag[id]||0);y+=up?u:d});
+  });
+  for(let i=0;i<8;i++)put(slots[10+i],geo.x0+i*w*.5,10);
+  G.done.forEach((run,k)=>run.forEach((id,i)=>{cls(id,1,false);place(id,geo.x0+k*w*.5,10,20+k*13+i,stag[id]||0)}));
+  const n=G.stock.length/10;
+  G.stock.forEach((id,i)=>{cls(id,0,false);place(id,colX(9)-(n-1-(i/10|0))*w*.22,10,(i/10|0)+1)});
+  const sh=$('stockhit'),sw=w+Math.max(0,n-1)*w*.22;sh.hidden=!n;
+  Object.assign(sh.style,{left:colX(9)+w-sw+'px',top:'10px',width:sw+'px',height:h+'px'});
+  $('score').textContent=G.score;$('moves').textContent=G.moves;clock();
+  $('deal').textContent=`Dela ut (${n})`;$('deal').disabled=!n;$('undo').disabled=!G.hist.length||G.won;$('hint').disabled=G.won;
+  $('win').hidden=!G.won;if(G.won)ring();
+}
+function cls(id,up,lock){els[id].className='card'+(deck[id].s%2?'':' lime')+(up?'':' down')+(up&&lock?' lock':'')}
+function ring(){ // Vinsten: alla kort bildar loggans ring
+  const {W,H,w,h}=geo,r=Math.min(W-h,H-h)/2-6;
+  els.forEach((e,i)=>{const a=i/104*2*Math.PI;pos[i]={x:0,y:-1,z:i};e.style.zIndex=i;e.style.transitionDelay=i*9+'ms';e.style.transitionDuration='.7s';put(e,W/2+Math.sin(a)*r-w/2,H/2-Math.cos(a)*r-h/2,a*180/Math.PI)});
+  $('wintext').textContent=`${G.score} poäng på ${G.moves} drag och ${fmt(G.time)}.`;
+}
+const fmt=t=>`${t/60|0}:${String(t%60).padStart(2,'0')}`,clock=()=>$('time').textContent=fmt(G.time);
+function say(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(msgT);msgT=setTimeout(()=>m.classList.remove('on'),2600)}
+
+const legal=(id,to)=>{const c=G.cols[to];return !c.length||deck[c.at(-1)].r===deck[id].r+1};
+function commit(before,stag){
+  G.hist.push(before);G.moves++;G.score--;hints=[];cur=null;let got=false;
+  G.cols.forEach(c=>{
+    if(c.length>12&&runStart(c)<=c.length-13&&deck[c.at(-1)].r===1){const run=c.splice(-13);G.done.push(run);G.score+=100;got=true;run.forEach((id,i)=>stag[id]=200+(12-i)*35)}
+    if(c.length)G.up[c.at(-1)]=1});
+  if(G.done.length===8){G.won=true;const s=stat[G.lv]??={p:1,v:0};s.v++;s.b=Math.max(s.b||0,G.score);s.t=Math.min(s.t||1e9,G.time);store(SKEY,stat)}
+  save();unhint();draw(stag);
+  if(got&&!G.won)say(`Hel följd! ${G.done.length} av 8 klara.`);
+  else if(!G.won&&!G.stock.length&&!findMoves().length)say('Inga bra drag kvar. Ångra eller starta ett nytt spel.');
+}
+function move(from,i,to){const b=snap(),run=G.cols[from].splice(i);G.cols[to].push(...run);if(G.moves===0&&!G.hist.length)count();commit(b,{})}
+function count(){(stat[G.lv]??={p:0,v:0}).p++;store(SKEY,stat)}
+function dealRow(){
+  if(!G.stock.length||G.won)return;
+  if(G.cols.some(c=>!c.length)){say('Fyll de tomma högarna först.');return}
+  const b=snap(),st={};if(G.moves===0&&!G.hist.length)count();
+  G.stock.splice(-10).forEach((id,i)=>{G.cols[i].push(id);G.up[id]=1;st[id]=i*35});commit(b,st);
+}
+function undo(){if(!G.hist.length||G.won)return;const[c,u,s,d,p]=JSON.parse(G.hist.pop());G.cols=c;G.up=u;G.stock=s;G.done=d;G.score=p-1;G.moves++;hints=[];cur=null;unhint();save();draw()}
+
+// Betygsätter drag: samma färg först, sedan annan färg, tom hög sist
+function value(from,i,to){
+  const c=G.cols[from],t=G.cols[to],id=c[i];if(from===to||!legal(id,to))return-1;
+  if(!t.length)return i===0?-1:10+(c.length-i)/20;
+  return deck[t.at(-1)].s===deck[id].s?100+(t.length-runStart(t)):50+(c.length-i)/20;
+}
+const best=(from,i)=>{let b=-1,v=0;G.cols.forEach((_,t)=>{const x=value(from,i,t);if(x>v){v=x;b=t}});return b};
+function findMoves(){
+  const out=[];
+  G.cols.forEach((c,f)=>{if(!c.length)return;const i=runStart(c);
+    G.cols.forEach((_,t)=>{let v=value(f,i,t);if(v<0)return;
+      if(i>0&&G.up[c[i-1]]&&deck[c[i-1]].r===deck[c[i]].r+1&&v<100)return; // bara att byta plats hjälper inte
+      if(i===0||!G.up[c[i-1]])v+=20;out.push({f,i,t,v})})});
+  return out.sort((a,b)=>b.v-a.v);
+}
+const unhint=()=>document.querySelectorAll('.hint').forEach(e=>e.classList.remove('hint'));
+function hint(){
+  unhint();if(!hints.length){hints=findMoves();hi=0}
+  if(!hints.length){if(G.stock.length){say('Inget bra drag. Dela ut nya kort.')}else say('Inga bra drag kvar. Ångra eller starta ett nytt spel.');return}
+  const m=hints[hi++%hints.length];G.cols[m.f].slice(m.i).forEach(id=>els[id].classList.add('hint'));
+  const t=G.cols[m.t];(t.length?els[t.at(-1)]:slots[m.t]).classList.add('hint');clearTimeout(hintT);hintT=setTimeout(unhint,1800);
+}
+const find=id=>{for(let c=0;c<10;c++){const i=G.cols[c].indexOf(id);if(i>=0)return[c,i]}};
+function tap(c,i){
+  if(i>=runStart(G.cols[c])){const t=best(c,i);if(t>=0){move(c,i,t);return}}
+  G.cols[c].slice(i).forEach(id=>{const e=els[id];e.classList.remove('no');void e.offsetWidth;e.classList.add('no')});
+}
+
+board.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('.card');if(!el||e.button||drag||G.won)return;
+  const id=+el.dataset.id,f=find(id);if(!f||!G.up[id])return;unhint();clearCur();
+  const ids=f[1]>=runStart(G.cols[f[0]])?G.cols[f[0]].slice(f[1]):null;
+  drag={c:f[0],i:f[1],ids,x:e.clientX,y:e.clientY,p:e.pointerId,on:false};board.setPointerCapture(e.pointerId);
+});
+board.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.p)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.on&&Math.hypot(dx,dy)<7)return;drag.on=true;drag.dx=dx;if(!drag.ids)return;
+  drag.ids.forEach((id,k)=>{const q=els[id];clearTimeout(q.t);q.classList.add('drag');q.style.transitionDelay='0ms';q.style.zIndex=1000+k;put(q,pos[id].x+dx,pos[id].y+dy)});
+});
+function drop(e){
+  if(!drag||e.pointerId!==drag.p)return;const d=drag;drag=null;
+  if(!d.on){if(e.type==='pointerup')tap(d.c,d.i);return}
+  if(!d.ids)return;
+  d.ids.forEach(id=>{els[id].classList.remove('drag');pos[id]={...pos[id],y:pos[id].y+.01}});
+  const x=colX(d.c)+d.dx;let to=-1,m=geo.w*.85;
+  if(e.type==='pointerup')G.cols.forEach((_,c)=>{const k=Math.abs(colX(c)-x);if(c!==d.c&&k<m&&legal(d.ids[0],c)){m=k;to=c}});
+  to>=0?move(d.c,d.i,to):draw();
+}
+board.addEventListener('pointerup',drop);board.addEventListener('pointercancel',drop);
+
+function clearCur(){document.querySelectorAll('.cur').forEach(e=>e.classList.remove('cur'))}
+function showCur(){clearCur();const c=G.cols[cur.c];if(!c.length){say(`Hög ${cur.c+1} är tom`);return}
+  cur.i=Math.max(c.findIndex(id=>G.up[id]),Math.min(cur.i,c.length-1));const id=c[cur.i];els[id].classList.add('cur');say(`${NAME[deck[id].s]} ${R[deck[id].r]}, hög ${cur.c+1}`)}
+addEventListener('keydown',e=>{
+  if($('menu').open||e.ctrlKey&&e.key!=='z'||e.metaKey&&e.key!=='z'||e.altKey)return;const k=e.key.toLowerCase();
+  if(k==='u'||k==='z')undo();else if(k==='h')hint();else if(k==='d')dealRow();else if(k==='n')menu();
+  else if(k.startsWith('arrow')&&!G.won){e.preventDefault();if(!cur)cur={c:0,i:99};else if(k==='arrowleft')cur={c:(cur.c+9)%10,i:99};else if(k==='arrowright')cur={c:(cur.c+1)%10,i:99};else cur.i+=k==='arrowup'?-1:1;showCur()}
+  else if((k==='enter'||k===' ')&&cur&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();if(G.cols[cur.c].length){const c=cur.c;tap(c,cur.i);cur={c,i:99}}}
+});
+
+function start(lv,seed){G=fresh(lv,seed);hints=[];cur=null;build();const m=geo;
+  els.forEach((e,id)=>{pos[id]={x:colX(9),y:10,z:0};put(e,colX(9),10)});void board.offsetWidth;
+  const st={};G.cols.forEach((c,i)=>c.forEach((id,j)=>st[id]=(j*10+i)*9));draw(st);save()}
+function menu(){
+  $('lv').innerHTML=Object.entries(LV).map(([l,v])=>{const s=stat[l];return`<button data-l="${l}" aria-current="${+l===G.lv}"><span class="ic">${v.s.map(x=>ico(x,x%2?'':'lime')).join('')}</span><span>${v.n}</span><small>${v.t}. ${s?.p?`${+s.v} av ${+s.p} vunna${s.v?`, bäst ${+s.b} poäng, snabbast ${fmt(+s.t)}`:''}`:'Inte spelad än'}</small></button>`}).join('');
+  $('close').hidden=G.won;$('menu').showModal();
+}
+$('lv').onclick=e=>{const b=e.target.closest('button');if(b){$('menu').close();start(+b.dataset.l)}};
+$('restart').onclick=()=>{$('menu').close();start(G.lv,G.seed)};$('close').onclick=()=>$('menu').close();
+$('new').onclick=menu;$('again').onclick=menu;$('undo').onclick=undo;$('hint').onclick=hint;$('deal').onclick=$('stockhit').onclick=dealRow;
+setInterval(()=>{if(G&&G.moves&&!G.won&&!document.hidden&&!$('menu').open){G.time++;clock();if(G.time%5===0)save()}},1000);
+addEventListener('pagehide',()=>G&&save());
+
+const ok=g=>g&&LV[g.lv]&&g.cols?.length===10&&g.up?.length===104;
+let begun=false;
+function boot(d){if(begun)return;begun=true;measure();const g=ok(d?.g)?d.g:load(KEY);
+  if(ok(g)&&!g.won){G=g;build();draw()}else start(ok(g)?g.lv:1);
+  const ro=new ResizeObserver(()=>{if(drag)return;measure();draw()});ro.observe(board)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({g:{...G,hist:G.hist.slice(-40)}}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
