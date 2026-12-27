@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XHU Röj</title>
+<meta name="claude:search" content="Röj (Minesweeper, MS Röj), det klassiska minspelet i webbläsaren på svenska. Spelaren öppnar rutor, sätter flaggor och undviker minor på tre nivåer, med tidtagning och statistik. Svart och limegrön stil med hårkors som minor och XHU GAMING-loggan.">
+<link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--lime:#bffb04;--ink:#f6f6f6;--dim:#b0b0b0;--line:#3a3a3a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#000;color:var(--ink);font:500 16px/1.45 Archivo,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button{font:700 15px/1 Archivo,system-ui,sans-serif;color:var(--ink);background:#0e0e0e;border:1px solid var(--line);border-radius:999px;min-height:46px;padding:0 16px;cursor:pointer;touch-action:manipulation}
+@media(hover:hover){button:hover{border-color:var(--lime)}}button:active{background:#2a2a2a}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+button:disabled{color:#858585;border-color:#2a2a2a;cursor:default}
+.main{background:var(--lime);color:#000;border-color:var(--lime)}.main:active{background:#a5da00}
+header{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:8px 16px;border-bottom:2px solid var(--lime);background:#000;z-index:2}
+header img{width:44px;height:44px;flex:none}header .main{order:2;min-height:44px}
+h1{margin:0;font-size:21px;line-height:1.05;font-weight:900;letter-spacing:-.01em;flex:1 0 auto}
+dl{display:flex;gap:18px;margin:0}dl div{display:flex;gap:6px;align-items:baseline}
+dt{color:var(--dim);font-size:14px}dd{margin:0;font-weight:900;font-size:18px;font-variant-numeric:tabular-nums}
+@media(max-width:620px){dl{order:3;flex:1 0 100%;justify-content:space-between;gap:12px}}
+#msg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;background:var(--ink);color:#000;font-weight:700;padding:12px 18px;border-radius:12px;width:max-content;max-width:calc(100% - 48px);text-align:center;pointer-events:none;opacity:0;transition:opacity .2s}#msg.on{opacity:1}
+dialog{width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px);background:#0e0e0e;color:var(--ink);border:2px solid var(--lime);border-radius:20px;padding:20px;overflow:auto}
+dialog::backdrop{background:#000c}dialog h2{margin:0 0 4px;font-size:26px;line-height:1.05;font-weight:900}#mp{margin:0 0 14px;color:#d6d6d6}
+.lv{display:grid;gap:8px}.lv button{display:grid;gap:4px;text-align:left;border-radius:14px;padding:13px 16px;font-size:17px}
+.lv button[aria-current=true]{border:2px solid var(--lime)}.lv small{font-size:14px;font-weight:500;color:var(--dim);line-height:1.3}
+.opt{display:flex;align-items:center;gap:12px;min-height:48px;margin-top:12px;cursor:pointer;font-weight:700}
+.opt input{appearance:none;-webkit-appearance:none;flex:none;width:50px;height:30px;margin:0;border-radius:99px;background:#3a3a3a;position:relative;cursor:pointer}
+.opt input::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:translate .15s}
+.opt input:checked{background:var(--lime)}.opt input:checked::after{translate:20px;background:#000}
+#close{width:100%;margin-top:12px}details{margin-top:12px;border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:700;padding:14px 0 6px}details p{margin:0 0 10px;color:#d6d6d6}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><img src="logo.png" alt="XHU Gaming"><h1>Röj</h1><button id="new" class="main">Nytt spel</button>
+<dl><div><dt>Minor</dt><dd id="left">10</dd></div><div><dt>Tid</dt><dd id="time">0:00</dd></div><div><dt>Bäst</dt><dd id="best">–</dd></div></dl></header>
+<style>
+main{flex:1;overflow:auto;display:grid;padding:14px;overscroll-behavior:contain;background:#050505}
+#b{margin:auto;display:grid;gap:2px;padding:6px;background:#000;border:2px solid var(--lime);border-radius:10px;touch-action:pan-x pan-y;grid-template-columns:repeat(var(--n),var(--s));grid-auto-rows:var(--s);font-size:calc(var(--s)*.66);outline-offset:4px}
+.c{display:grid;place-items:center;border-radius:calc(var(--s)*.14);font-weight:900;line-height:1;background:#343434;box-shadow:inset 0 2px 0 #565656,inset 0 -2px 0 #1e1e1e;cursor:pointer}
+.c svg{width:66%;height:66%;pointer-events:none}
+.c.o{background:#0f0f0f;box-shadow:none;cursor:default;animation:op .16s both}@keyframes op{from{background:var(--lime)}}
+.c.f{background:#2c3b00;box-shadow:inset 0 2px 0 #4c6500,inset 0 -2px 0 #1a2300}
+.c.m{background:#3a1010;box-shadow:none}.c.x{background:#ff4d4d;box-shadow:none}.c.w{background:#5a3a00;box-shadow:none}
+.c.p{background:#555}.c.k{outline:3px solid #fff;outline-offset:-3px}
+@media(hover:hover){.c:not(.o,.f,.m,.x,.w):hover{background:#454545}}
+.n1{color:#4cc3ff}.n2{color:#bffb04}.n3{color:#ff6b6b}.n4{color:#c9a0ff}.n5{color:#ffb03a}.n6{color:#35e0c0}.n7{color:#fff}.n8{color:#a8a8a8}
+footer{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid #2a2a2a;justify-content:center}
+.seg{flex:1;max-width:380px;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;display:flex;align-items:center;justify-content:center;gap:8px}.seg svg{width:20px;height:20px}
+.seg button[aria-pressed=true]{background:var(--lime);color:#000}
+footer>button{font-size:24px;width:52px;height:54px;padding:0;flex:none}
+</style>
+<main id="m"><div id="b" tabindex="0" role="application" aria-label="Minfält. Piltangenter flyttar, blanksteg öppnar, F sätter flagga."></div></main>
+<footer><div class="seg"><button id="dig" aria-pressed="true">Öppna</button><button id="flag" aria-pressed="false">Flagga</button></div><button id="zo" aria-label="Zooma ut">−</button><button id="zi" aria-label="Zooma in">+</button></footer>
+<div id="msg" role="status"></div>
+<dialog id="menu" aria-labelledby="mt"><h2 id="mt">Nytt spel</h2><p id="mp"></p><div class="lv" id="lv"></div><button id="close">Fortsätt spela</button>
+<details><summary>Så spelar du</summary><p>Öppna alla rutor som inte har en mina. Siffran visar hur många minor som finns i rutorna runt omkring.</p><p>Tryck för att öppna. Håll inne, högerklicka eller välj Flagga för att markera en mina. Första rutan är alltid säker.</p><p>Tryck på en siffra som redan har rätt antal flaggor runt sig, så öppnas resten av grannarna. Men sitter en flagga fel smäller det.</p><p>På stora bräden kan du dra för att flytta dig och zooma med plus och minus.</p></details></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const fmt=t=>`${t/60|0}:${String(t%60).padStart(2,'0')}`;let msgT;
+function say(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(msgT);msgT=setTimeout(()=>m.classList.remove('on'),2200)}
+const KEY='xhu-roj-v1',SKEY='xhu-roj-stat-v1';let G,stat=load(SKEY)||{};
+const save=()=>G&&store(KEY,G),rec=l=>stat[l]??={p:0,v:0};
+function menu(h='Nytt spel',p=''){
+  $('mt').textContent=h;$('mp').textContent=p;$('mp').hidden=!p;
+  $('lv').innerHTML=Object.entries(LV).map(([l,v])=>{const s=stat[l];return`<button data-l="${l}" aria-current="${l===G.lv}">${v.n}<small>${v.t}. ${s?.p?`${+s.v} av ${+s.p} vunna${s.v?`, snabbast ${fmt(+s.t)}`:''}`:'Inte spelad än'}</small></button>`}).join('');
+  $('close').textContent=G.over?'Visa brädet':'Fortsätt spela';if(!$('menu').open)$('menu').showModal();
+}
+function finish(won){const s=rec(G.lv);let best=false;if(won){s.v++;best=!s.t||G.time<s.t;if(best)s.t=G.time}store(SKEY,stat);save();return best}
+$('lv').onclick=e=>{const b=e.target.closest('button');if(b){$('menu').close();start(b.dataset.l)}};
+$('close').onclick=()=>$('menu').close();$('new').onclick=()=>menu();
+setInterval(()=>{if(G&&G.on&&!G.over&&!document.hidden&&!$('menu').open){G.time++;$('time').textContent=fmt(G.time);if(G.time%5===0)save()}},1000);
+addEventListener('pagehide',save);
+// Tillstånd: G.mine[i], G.st[i] = 0 stängd, 1 öppen, 2 flagga
+const LV={l:{n:'Lätt',t:'9 × 9, 10 minor',w:9,h:9,m:10},m:{n:'Medel',t:'16 × 16, 40 minor',w:16,h:16,m:40},s:{n:'Svår',t:'30 × 16, 99 minor',w:30,h:16,m:99}};
+const FL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h2v20H6z" fill="#fff"/><path d="M8 3l13 5.500L8 14z" fill="#bffb04"/></svg>';
+const MI='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"><circle cx="12" cy="12" r="6.500"/><path d="M12 1.500v5M12 17.500v5M1.500 12h5M17.500 12h5"/><circle cx="12" cy="12" r="1.400" fill="#bffb04" stroke="#bffb04"/></svg>';
+const B=$('b'),M=$('m');let els=[],flagMode=false,size=0,kb=-1,press=null;
+$('flag').innerHTML=FL+'Flagga';
+const valid=g=>g&&LV[g.lv]&&g.st?.length===g.w*g.h&&g.mine?.length===g.st.length;
+const nb=i=>{const x=i%G.w,y=i/G.w|0,o=[];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if((a||b)&&x+b>=0&&x+b<G.w&&y+a>=0&&y+a<G.h)o.push(i+a*G.w+b);return o};
+const num=i=>nb(i).filter(j=>G.mine[j]).length;
+function start(l){const v=LV[l];let w=v.w,h=v.h;if(w!==h&&M.clientHeight>M.clientWidth)[w,h]=[h,w];
+  G={lv:l,w,h,m:v.m,mine:Array(w*h).fill(0),st:Array(w*h).fill(0),time:0,on:false,over:0,hit:-1};open();save()}
+function open(){kb=-1;size=0;B.innerHTML='<div class="c"></div>'.repeat(G.w*G.h);els=[...B.children];B.style.setProperty('--n',G.w);fit();els.forEach((_,i)=>paint(i));M.scrollTo(0,0);info()}
+const fitSize=()=>Math.floor(Math.min((M.clientWidth-44-G.w*2)/G.w,(M.clientHeight-44-G.h*2)/G.h));
+function fit(){const f=fitSize();B.style.setProperty('--s',(size||Math.max(matchMedia('(pointer:fine)').matches?22:32,Math.min(f,56)))+'px')}
+function zoom(d){const c=size||parseInt(B.style.getPropertyValue('--s')),lo=Math.max(14,Math.min(fitSize(),32));size=Math.max(lo,Math.min(64,c+d*6));fit()}
+function info(){$('left').textContent=G.m-G.st.filter(s=>s===2).length;$('time').textContent=fmt(G.time);const s=stat[G.lv];$('best').textContent=s?.v?fmt(s.t):'–'}
+function paint(i,d=0){const e=els[i],s=G.st[i];let c='c',h='';
+  if(s===1){const n=num(i);c+=' o n'+n;h=n||''}else if(s===2){c+=' f';h=FL}
+  if(G.over){if(i===G.hit){c='c x';h=MI}else if(G.over<0&&G.mine[i]&&s!==2){c='c m';h=MI}else if(G.over<0&&s===2&&!G.mine[i]){c='c w';h=FL}}
+  e.className=c+(i===kb?' k':'');e.innerHTML=h;e.style.animationDelay=d+'ms'}
+function lay(i){const bad=new Set([i,...nb(i)]),free=G.st.map((_,j)=>j).filter(j=>!bad.has(j));
+  for(let k=0;k<G.m;k++){const r=k+(Math.random()*(free.length-k)|0);[free[k],free[r]]=[free[r],free[k]];G.mine[free[k]]=1}}
+function dig(i){
+  if(G.over||G.st[i]===2)return;
+  if(G.st[i]===1){const a=nb(i);if(num(i)&&a.filter(j=>G.st[j]===2).length===num(i))reveal(a.filter(j=>!G.st[j]));return}
+  if(!G.on){lay(i);G.on=true;rec(G.lv).p++;store(SKEY,stat)}reveal([i])}
+function reveal(q){
+  if(!q.length)return;const hit=q.find(j=>G.mine[j]);
+  if(hit!==undefined){G.over=-1;G.hit=hit;finish(false);els.forEach((_,i)=>paint(i));navigator.vibrate?.(200);setTimeout(()=>G.over<0&&menu('Pang!','Du träffade en mina efter '+fmt(G.time)+'.'),1300);return}
+  let lvl=q,d=0;const seen=new Set(q);
+  while(lvl.length){const nx=[];for(const i of lvl){if(G.st[i])continue;G.st[i]=1;paint(i,d);if(!num(i))for(const j of nb(i))if(!G.st[j]&&!seen.has(j)){seen.add(j);nx.push(j)}}lvl=nx;d+=22}
+  if(G.st.every((s,i)=>s===1||G.mine[i])){G.over=1;G.st=G.st.map((s,i)=>G.mine[i]?2:s);const b=finish(true);els.forEach((_,i)=>G.mine[i]&&paint(i));setTimeout(()=>G.over>0&&menu('Fältet är röjt!','Klart på '+fmt(G.time)+(b?', ditt nya rekord på nivån.':'.')),1100)}
+  info();save()}
+function mark(i){if(G.over||G.st[i]===1)return;G.st[i]=G.st[i]?0:2;paint(i);navigator.vibrate?.(25);info();save()}
+function mode(f){flagMode=f;$('flag').setAttribute('aria-pressed',f);$('dig').setAttribute('aria-pressed',!f)}
+$('flag').onclick=()=>mode(true);$('dig').onclick=()=>mode(false);$('zi').onclick=()=>zoom(1);$('zo').onclick=()=>zoom(-1);
+const at=e=>els.indexOf(e.target.closest('.c'));
+const drop=()=>{if(press){clearTimeout(press.t);els[press.i]?.classList.remove('p');press=null}};
+B.addEventListener('contextmenu',e=>e.preventDefault());
+B.addEventListener('pointerdown',e=>{drop();const i=at(e);if(i<0||G.over)return;if(e.button===2){mark(i);return}if(e.button)return;
+  if(!G.st[i])els[i].classList.add('p');press={i,x:e.clientX,y:e.clientY,t:setTimeout(()=>{if(press){const j=press.i;drop();mark(j)}},330)}});
+B.addEventListener('pointermove',e=>{if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>10)drop()});
+B.addEventListener('pointercancel',drop);B.addEventListener('pointerleave',drop);
+B.addEventListener('pointerup',()=>{if(!press)return;const i=press.i;drop();if(flagMode&&G.st[i]!==1)mark(i);else dig(i)});
+addEventListener('keydown',e=>{if($('menu').open||e.ctrlKey||e.metaKey)return;const k=e.key,D={ArrowLeft:-1,ArrowRight:1,ArrowUp:-G.w,ArrowDown:G.w}[k];
+  if(D){e.preventDefault();const o=kb;if(kb<0)kb=0;else{const n=kb+D;if(n>=0&&n<els.length&&!(Math.abs(D)===1&&(n/G.w|0)!==(kb/G.w|0)))kb=n}if(o>=0)els[o].classList.remove('k');els[kb].classList.add('k');els[kb].scrollIntoView({block:'nearest',inline:'nearest'})}
+  else if(k==='n')menu();else if(kb>=0&&document.activeElement.tagName!=='BUTTON'){if(k===' '||k==='Enter'){e.preventDefault();dig(kb)}else if(k==='f')mark(kb)}});
+const ro=new ResizeObserver(()=>G&&fit());ro.observe(M);
+let begun=false;function boot(d){if(begun)return;begun=true;const g=valid(d?.g)?d.g:load(KEY);if(valid(g)&&!g.over){G=g;open()}else start(valid(g)?g.lv:'l')}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({g:G}));hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XHU Sudoku</title>
+<meta name="claude:search" content="Sudoku, det klassiska sifferpusslet i webbläsaren på svenska. Spelaren fyller ett 9 × 9-bräde på fyra nivåer, med anteckningar, ångra, tips, felkontroll och statistik. Varje pussel har en enda lösning. Svart och limegrön stil med XHU GAMING-loggan.">
+<link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--lime:#bffb04;--ink:#f6f6f6;--dim:#b0b0b0;--line:#3a3a3a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#000;color:var(--ink);font:500 16px/1.45 Archivo,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button{font:700 15px/1 Archivo,system-ui,sans-serif;color:var(--ink);background:#0e0e0e;border:1px solid var(--line);border-radius:999px;min-height:46px;padding:0 16px;cursor:pointer;touch-action:manipulation}
+@media(hover:hover){button:hover{border-color:var(--lime)}}button:active{background:#2a2a2a}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+button:disabled{color:#858585;border-color:#2a2a2a;cursor:default}
+.main{background:var(--lime);color:#000;border-color:var(--lime)}.main:active{background:#a5da00}
+header{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:8px 16px;border-bottom:2px solid var(--lime);background:#000;z-index:2}
+header img{width:44px;height:44px;flex:none}header .main{order:2;min-height:44px}
+h1{margin:0;font-size:21px;line-height:1.05;font-weight:900;letter-spacing:-.01em;flex:1 0 auto}
+dl{display:flex;gap:18px;margin:0}dl div{display:flex;gap:6px;align-items:baseline}
+dt{color:var(--dim);font-size:14px}dd{margin:0;font-weight:900;font-size:18px;font-variant-numeric:tabular-nums}
+@media(max-width:620px){dl{order:3;flex:1 0 100%;justify-content:space-between;gap:12px}}
+#msg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;background:var(--ink);color:#000;font-weight:700;padding:12px 18px;border-radius:12px;width:max-content;max-width:calc(100% - 48px);text-align:center;pointer-events:none;opacity:0;transition:opacity .2s}#msg.on{opacity:1}
+dialog{width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px);background:#0e0e0e;color:var(--ink);border:2px solid var(--lime);border-radius:20px;padding:20px;overflow:auto}
+dialog::backdrop{background:#000c}dialog h2{margin:0 0 4px;font-size:26px;line-height:1.05;font-weight:900}#mp{margin:0 0 14px;color:#d6d6d6}
+.lv{display:grid;gap:8px}.lv button{display:grid;gap:4px;text-align:left;border-radius:14px;padding:13px 16px;font-size:17px}
+.lv button[aria-current=true]{border:2px solid var(--lime)}.lv small{font-size:14px;font-weight:500;color:var(--dim);line-height:1.3}
+.opt{display:flex;align-items:center;gap:12px;min-height:48px;margin-top:12px;cursor:pointer;font-weight:700}
+.opt input{appearance:none;-webkit-appearance:none;flex:none;width:50px;height:30px;margin:0;border-radius:99px;background:#3a3a3a;position:relative;cursor:pointer}
+.opt input::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:translate .15s}
+.opt input:checked{background:var(--lime)}.opt input:checked::after{translate:20px;background:#000}
+#close{width:100%;margin-top:12px}details{margin-top:12px;border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:700;padding:14px 0 6px}details p{margin:0 0 10px;color:#d6d6d6}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><img src="logo.png" alt="XHU Gaming"><h1>Sudoku</h1><button id="new" class="main">Nytt spel</button>
+<dl><div><dt>Nivå</dt><dd id="lvl">Lätt</dd></div><div><dt>Fel</dt><dd id="err">0</dd></div><div><dt>Tid</dt><dd id="time">0:00</dd></div></dl></header>
+<style>
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px;overflow:auto;background:#050505}
+#b{--b:max(280px,min(100vw - 24px,100vh - 300px));--b:max(280px,min(100vw - 24px,100dvh - 300px));width:var(--b);height:var(--b);flex:none;display:grid;grid-template:repeat(9,minmax(0,1fr))/repeat(9,minmax(0,1fr));border:3px solid var(--lime);border-radius:10px;overflow:hidden;font-size:calc(var(--b)*.068);touch-action:manipulation}
+.c{display:grid;place-items:center;background:#0b0b0b;border-right:1px solid #333;border-bottom:1px solid #333;font-weight:700;line-height:1;color:var(--lime);cursor:pointer;position:relative}
+.c:nth-child(3n){border-right:2px solid #86b000}.c:nth-child(9n){border-right:0}.c:nth-child(n+19):nth-child(-n+27),.c:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid #86b000}.c:nth-child(n+73){border-bottom:0}
+.c.g{color:#fff;font-weight:900}.c.peer{background:#1c1c1c}.c.same{background:#3b4f00}.c.bad{color:#ff6b6b}.c.bad.g{background:#4a1515}
+.c.sel{background:var(--lime);color:#000}.c.sel.bad{background:#ff6b6b;color:#000}
+.c.pop{animation:pop .5s}@keyframes pop{30%{background:var(--lime);color:#000}}
+.nt{position:absolute;inset:5%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;font-size:calc(var(--b)*.027);font-weight:700;color:#c8c8c8}.sel .nt{color:#000}.nt .h{color:#000;background:var(--lime);border-radius:3px;padding:0 .25em}
+#side{width:min(100%,560px);display:grid;gap:10px}
+#pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+#pad button{padding:0;min-height:58px;border-radius:12px;font-size:25px;font-weight:900;color:var(--lime);display:grid;place-content:center;gap:3px}#pad small{font-size:13px;font-weight:500;color:var(--dim)}
+#pad button:disabled{color:#4a4a4a}#pad button:disabled small{visibility:hidden}
+#tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#tools button{padding:0}
+#note[aria-pressed=true]{background:var(--lime);color:#000;border-color:var(--lime)}
+@media(min-width:680px) and (min-aspect-ratio:1/1){main{flex-direction:row;gap:28px}#b{--b:max(280px,min(100vw - 350px,100vh - 100px,720px))}#side{width:270px;flex:none}#pad{grid-template-columns:repeat(3,1fr);gap:8px}#pad button{min-height:clamp(50px,11vh,78px);font-size:30px}#tools{grid-template-columns:1fr 1fr}}
+</style>
+<main><div id="b" tabindex="0" role="grid" aria-label="Sudokubräde. Piltangenter flyttar, 1 till 9 skriver, N växlar anteckningar."></div>
+<div id="side"><div id="pad"></div><div id="tools"><button id="undo">Ångra</button><button id="del">Sudda</button><button id="note" aria-pressed="false">Anteckna</button><button id="hint">Tips</button></div></div></main>
+<div id="msg" role="status"></div>
+<dialog id="menu" aria-labelledby="mt"><h2 id="mt">Nytt spel</h2><p id="mp"></p><div class="lv" id="lv"></div><label class="opt"><input type="checkbox" role="switch" id="chk" checked>Visa fel direkt</label><button id="close">Fortsätt spela</button>
+<details><summary>Så spelar du</summary><p>Fyll brädet så att varje rad, kolumn och 3 × 3-ruta innehåller 1 till 9, var siffra en gång. Varje pussel har bara en lösning.</p><p>Tryck på en ruta och sedan på en siffra. Vita siffror är givna, lime är dina egna. Alla likadana siffror lyser upp.</p><p>Med Anteckna skriver du små siffror som minnesstöd. De försvinner av sig själva när du sätter siffran i samma rad, kolumn eller ruta.</p><p>Tips fyller i en ruta och förklarar varför. Stänger du av Visa fel direkt markeras bara siffror som krockar med varandra.</p></details></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const fmt=t=>`${t/60|0}:${String(t%60).padStart(2,'0')}`;let msgT;
+function say(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(msgT);msgT=setTimeout(()=>m.classList.remove('on'),2200)}
+const KEY='xhu-sudoku-v1',SKEY='xhu-sudoku-stat-v1';let G,stat=load(SKEY)||{};
+const save=()=>G&&store(KEY,G),rec=l=>stat[l]??={p:0,v:0};
+function menu(h='Nytt spel',p=''){
+  $('mt').textContent=h;$('mp').textContent=p;$('mp').hidden=!p;
+  $('lv').innerHTML=Object.entries(LV).map(([l,v])=>{const s=stat[l];return`<button data-l="${l}" aria-current="${l===G.lv}">${v.n}<small>${v.t}. ${s?.p?`${+s.v} av ${+s.p} vunna${s.v?`, snabbast ${fmt(+s.t)}`:''}`:'Inte spelad än'}</small></button>`}).join('');
+  $('close').textContent=G.over?'Visa brädet':'Fortsätt spela';if(!$('menu').open)$('menu').showModal();
+}
+function finish(won){const s=rec(G.lv);let best=false;if(won){s.v++;best=!s.t||G.time<s.t;if(best)s.t=G.time}store(SKEY,stat);save();return best}
+$('lv').onclick=e=>{const b=e.target.closest('button');if(b){$('menu').close();start(b.dataset.l)}};
+$('close').onclick=()=>$('menu').close();$('new').onclick=()=>menu();
+setInterval(()=>{if(G&&G.on&&!G.over&&!document.hidden&&!$('menu').open){G.time++;$('time').textContent=fmt(G.time);if(G.time%5===0)save()}},1000);
+addEventListener('pagehide',save);
+const LV={l:{n:'Lätt',t:'Många givna siffror',k:42,e:1},m:{n:'Medel',t:'Färre siffror, enkel logik',k:33,e:1},s:{n:'Svår',t:'Få siffror',k:28},x:{n:'Expert',t:'Så få siffror som möjligt',k:22}};
+const ROW=i=>i/9|0,COL=i=>i%9,BOX=i=>(i/27|0)*3+(i%9/3|0),I=[...Array(81).keys()];
+const U=[ROW,COL,BOX].flatMap(f=>Array.from({length:9},(_,k)=>I.filter(i=>f(i)===k)));
+const PE=I.map(i=>[...new Set(U.filter(u=>u.includes(i)).flat())].filter(j=>j!==i));
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cand=(g,i)=>{let m=0;for(const j of PE[i])m|=1<<g[j];return[1,2,3,4,5,6,7,8,9].filter(n=>!(m>>n&1))};
+// Räknar lösningar upp till max och fyller g med den första
+function solve(g,max,out){let b=-1,bc=null;for(let i=0;i<81;i++)if(!g[i]){const c=cand(g,i);if(!bc||c.length<bc.length){b=i;bc=c;if(c.length<2)break}}
+  if(b<0){out.s??=g.slice();return++out.n}
+  for(const n of mix(bc)){g[b]=n;solve(g,max,out);g[b]=0;if(out.n>=max)break}return out.n}
+// Nästa ruta som går att lösa med enkel logik
+function single(g){
+  const c=I.map(i=>g[i]?[]:cand(g,i));
+  for(let u=0;u<27;u++)for(let n=1;n<10;n++){const w=U[u].filter(i=>c[i].includes(n));if(w.length===1&&!U[u].some(i=>g[i]===n))return{i:w[0],n,t:`${n} får bara plats här i ${u<9?'raden':u<18?'kolumnen':'3 × 3-rutan'}.`}}
+  for(const i of I)if(!g[i]&&c[i].length===1)return{i,n:c[i][0],t:`Bara ${c[i][0]} kan stå i den här rutan.`};
+}
+const easy=p=>{const g=p.slice();for(let s;s=single(g);)g[s.i]=s.n;return g.every(Boolean)};
+function make(l){const o={n:0};solve(Array(81).fill(0),1,o);const sol=o.s,p=sol.slice();let k=81;
+  for(const i of mix(I.slice())){if(k<=LV[l].k)break;const v=p[i];p[i]=0;if(LV[l].e?easy(p):solve(p.slice(),2,{n:0})===1)k--;else p[i]=v}return{p,sol}}
+const B=$('b');let els,notes=false;
+const valid=g=>g&&LV[g.lv]&&g.v?.length===81&&g.sol?.length===81&&g.p?.length===81;
+function start(l){const{p,sol}=make(l);G={lv:l,p,sol,v:p.slice(),nt:Array(81).fill(0),sel:p.indexOf(0),err:0,time:0,on:false,over:0,h:[],tips:0};open();save()}
+function open(){B.innerHTML='<div class="c" role="gridcell"></div>'.repeat(81);els=[...B.children];draw()}
+const wrong=i=>G.v[i]&&!G.p[i]&&($('chk').checked&&G.v[i]!==G.sol[i])||G.v[i]&&PE[i].some(j=>G.v[j]===G.v[i]);
+function draw(){
+  const s=G.sel,n=s>=0?G.v[s]:0;
+  els.forEach((e,i)=>{const v=G.v[i];e.className='c'+(G.p[i]?' g':'')+(s>=0&&PE[s].includes(i)?' peer':'')+(n&&v===n?' same':'')+(wrong(i)?' bad':'')+(i===s?' sel':'');
+    e.innerHTML=v||(G.nt[i]?'<div class="nt">'+[1,2,3,4,5,6,7,8,9].map(k=>`<span class="${k===n?'h':''}">${G.nt[i]>>k&1?k:''}</span>`).join('').replaceAll('<span class="h"></span>','<span></span>')+'</div>':'');
+    e.ariaLabel=`Rad ${ROW(i)+1}, kolumn ${COL(i)+1}, ${v||'tom'}`});
+  $('pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(k=>{const r=9-G.v.filter(x=>x===k).length;return`<button data-n="${k}" aria-label="${k}, ${Math.max(0,r)} kvar" ${r<1?'disabled':''}>${k}<small>${Math.max(0,r)}</small></button>`}).join('');
+  $('lvl').textContent=LV[G.lv].n;$('err').textContent=G.err;$('time').textContent=fmt(G.time);$('undo').disabled=!G.h.length||!!G.over;$('hint').disabled=$('del').disabled=!!G.over;
+}
+const push=()=>{G.h.push([G.v.slice(),G.nt.slice()]);if(G.h.length>120)G.h.shift();if(!G.on){G.on=true;rec(G.lv).p++;store(SKEY,stat)}};
+function set(n){const i=G.sel;if(G.over||i<0||G.p[i])return;
+  if(notes){if(G.v[i])return;push();G.nt[i]^=1<<n;draw();save();return}
+  push();if(G.v[i]===n)G.v[i]=0;else{G.v[i]=n;G.nt[i]=0;if($('chk').checked&&n!==G.sol[i])G.err++;else PE[i].forEach(j=>G.nt[j]&=~(1<<n))}
+  after(i)}
+function after(i){
+  draw();
+  if(G.v.every((v,k)=>v===G.sol[k])){G.over=1;G.sel=-1;const b=finish(true);draw();els.forEach((e,k)=>{e.classList.add('pop');e.style.animationDelay=(Math.abs(ROW(k)-ROW(i))+Math.abs(COL(k)-COL(i)))*60+'ms'});
+    setTimeout(()=>G.over&&menu('Löst!',`${LV[G.lv].n} på ${fmt(G.time)}${b?', ditt nya rekord på nivån':''}. Fel: ${G.err}, tips: ${G.tips}.`),1500);return}
+  if(G.v[i])U.filter(u=>u.includes(i)&&u.every(k=>G.v[k]===G.sol[k])).flat().forEach(k=>els[k].classList.add('pop'));
+  if(G.v.every(Boolean))say('Något stämmer inte än.');save()}
+function erase(){const i=G.sel;if(G.over||i<0||G.p[i]||!G.v[i]&&!G.nt[i])return;push();G.v[i]=0;G.nt[i]=0;draw();save()}
+function undo(){if(G.over||!G.h.length)return;[G.v,G.nt]=G.h.pop();draw();save()}
+function hint(){if(G.over)return;
+  const w=I.find(i=>G.v[i]&&G.v[i]!==G.sol[i]);if(w!==undefined){G.sel=w;draw();say(`${G.v[w]} är fel här. Rätta den först.`);return}
+  let s=single(G.v);if(!s){const i=G.sel>=0&&!G.v[G.sel]?G.sel:G.v.indexOf(0);s={i,n:G.sol[i],t:`Här ska det stå ${G.sol[i]}. Den kräver mer avancerad logik.`}}
+  push();G.tips++;G.sel=s.i;G.v[s.i]=s.n;G.nt[s.i]=0;PE[s.i].forEach(j=>G.nt[j]&=~(1<<s.n));say(s.t);after(s.i)}
+const setNotes=f=>{notes=f;$('note').setAttribute('aria-pressed',f)};
+B.addEventListener('pointerdown',e=>{const i=els.indexOf(e.target.closest('.c'));if(i>=0&&!G.over&&e.button===0){G.sel=i;draw()}});
+$('pad').onclick=e=>{const b=e.target.closest('button');if(b)set(+b.dataset.n)};
+$('undo').onclick=undo;$('del').onclick=erase;$('hint').onclick=hint;$('note').onclick=()=>setNotes(!notes);
+$('chk').checked=load('xhu-sudoku-fel-v1')!==false;$('chk').onchange=e=>{store('xhu-sudoku-fel-v1',e.target.checked);draw()};
+addEventListener('keydown',e=>{if($('menu').open)return;const k=e.key;if((e.ctrlKey||e.metaKey)&&k!=='z'||e.altKey)return;
+  const D={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[k];
+  if(D&&!G.over){e.preventDefault();const s=Math.max(0,G.sel);G.sel=(ROW(s)+D[0]+9)%9*9+(COL(s)+D[1]+9)%9;draw()}
+  else if(/^[1-9]$/.test(k))set(+k);else if(k==='Backspace'||k==='Delete'||k==='0')erase();else if(k==='n')setNotes(!notes);else if(k==='z'||k==='u')undo();else if(k==='h')hint()});
+let begun=false;function boot(d){if(begun)return;begun=true;const g=valid(d?.g)?d.g:load(KEY);if(valid(g)&&!g.over){G=g;open()}else start(valid(g)?g.lv:'l')}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({g:G}));hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
