@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="XHU Robocopy: snabb och säker kopiering i Windows med robocopy, i ett modernt fönster med förlopp, paus och automatisk ersättning.">
+<title>xhu-robocopy</title>
+<link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--line:#262626;--panel:#0b0b0b;--text:#f6f6f6;--dim:#a6a6a6;--lime:#bffb04}
+*{box-sizing:border-box}html{background:#000;color-scheme:dark}
+body{margin:0;color:var(--text);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+main{width:min(960px,100% - 32px);margin:auto;padding:24px 0 48px}
+header{display:flex;align-items:center;gap:14px}header img{display:block}
+h1{font-size:26px;margin:0;letter-spacing:-.02em}h1 b{color:var(--lime);font-weight:inherit}
+h2{font-size:24px;letter-spacing:-.02em;margin:36px 0 10px}
+.lead{font-size:20px;margin:28px 0 20px;max-width:50ch}
+.get{display:inline-block;background:var(--lime);color:#000;font-weight:700;font-size:18px;text-decoration:none;padding:13px 24px;border-radius:9px}
+.get:hover{background:#d4ff4d}:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.small{color:var(--dim);font-size:14px;margin:10px 0 0;max-width:70ch;overflow-wrap:anywhere}
+figure{margin:28px 0 0}figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px}
+dl{margin:0;display:grid;grid-template-columns:220px 1fr}
+dt,dd{margin:0;padding:12px 0;border-top:1px solid var(--line)}dt{font-weight:600}dd{color:var(--dim)}
+li{margin:6px 0;max-width:68ch}ul,ol{padding-left:22px;margin:0}
+code{background:#141414;border:1px solid #262626;border-radius:5px;padding:1px 5px;font-size:13px;color:#ddd}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+@media(max-width:600px){dl{grid-template-columns:1fr}dd{border:0;padding-top:0}dt{padding-bottom:2px}.get{display:block;text-align:center}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<header><img src="logo.png" width="52" height="52" alt=""><h1><b>xhu-</b>robocopy</h1></header>
+
+<p class="lead">Snabb och säker kopiering i Windows. Robocopy i ett modernt fönster, med progress bar, paus och automatisk ersättning.</p>
+<a class="get" href="XHU-Robocopy.exe?v=2.0.0" download>Ladda ner för Windows</a>
+<p class="small">Version 2.0.0, 0,3 MB. Ingen installation – dubbelklicka och kör. Kräver Windows 10 eller 11. Robocopy finns redan i Windows.</p>
+
+<figure><img src="skarmbild.png?v=2.0.0" width="1400" height="960" alt="XHU Robocopy: källa och mål, läge, om filen redan finns, förlopp med procent, hastighetsgraf och logg"><figcaption class="small">Skärmbild med exempeldata.</figcaption></figure>
+
+<h2>Vad den gör</h2>
+<dl>
+<dt>Källa och mål</dt><dd>Bläddra eller dra och släpp. Visar disk, ledigt utrymme och filsystem. Finns <code>C:\Windows.old</code> är den redan vald.</dd>
+<dt>Tre lägen</dt><dd><b>Kopiera</b> raderar ingenting. <b>Spegla</b> gör målet exakt som källan. <b>Flytta</b> tar bort i källan efteråt. Spegla och Flytta frågar alltid först.</dd>
+<dt>Om filen redan finns</dt><dd>Välj med ett klick: ersätt om den har ändrats, bara om källan är nyare, ersätt alltid eller ersätt aldrig.</dd>
+<dt>Förlopp</dt><dd>Procent, progress bar, filer, data, hastighet med graf, tid kvar och vilken fil som kopieras just nu.</dd>
+<dt>Pausa och stoppa</dt><dd>När som helst. Starta igen så fortsätter den där den var.</dd>
+<dt>Testkörning</dt><dd>Visar vad som skulle hända utan att kopiera något.</dd>
+<dt>Alla inställningar</dt><dd>Backup-läge för skyddade filer, samtidiga filer, återuppta, stora filer, behörigheter, genvägsmappar, filter på namn, ålder och storlek, bevaka källan och stäng av datorn när den är klar.</dd>
+<dt>Profiler</dt><dd>Spara allt under ett namn, till exempel <i>Windows.old till USB</i>, och hämta med ett klick.</dd>
+<dt>Logg</dt><dd>Med fliken <i>Bara fel</i>. Kommandot som körs syns hela tiden och kan kopieras.</dd>
+</dl>
+
+<div class="two">
+<figure style="margin:0"><img src="installningar.png?v=2.0.0" width="720" height="1200" alt="Flikarna Prestanda, Innehåll, Filter och Efteråt" loading="lazy"><figcaption class="small">Fler inställningar i fyra flikar.</figcaption></figure>
+<div>
+<h2 style="margin-top:0">Bra att veta</h2>
+<ul>
+<li>Windows frågar om administratör. Det behövs för skyddade filer, som i Windows.old. Säger du nej startar programmet ändå, och pillret <b>STARTA SOM ADMIN</b> startar om det med behörighet.</li>
+<li>Filen är inte kodsignerad, så Windows SmartScreen kan varna. Tryck <i>Mer info → Kör ändå</i>.</li>
+<li>Gör en testkörning först om du ska spegla eller flytta.</li>
+<li>Loggarna sparas i <code>%LOCALAPPDATA%\XHU\Robocopy</code>.</li>
+</ul>
+</div>
+</div>
+<p class="small">SHA-256: 82d90f8743dcf5e29fc00deb82eaf5ea271ee412fda3c08db2cf4b3ea5a5576a</p>
+<p class="small">Robocopy är en del av Microsoft Windows. XHU Robocopy är inte kopplat till Microsoft.</p>
+</main></body></html>
