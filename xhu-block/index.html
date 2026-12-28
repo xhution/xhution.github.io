@@ -52,6 +52,7 @@ footer button{padding:0;min-height:60px;border-radius:16px;touch-action:none;dis
 <div id="msg" role="status"></div>
 <dialog id="menu" aria-labelledby="mt"><h2 id="mt">Nytt spel</h2><p id="mp"></p><div class="lv" id="lv"></div><button id="close">Fortsätt spela</button>
 <details><summary>Så spelar du</summary><p>Flytta och vrid blocken så att de fyller hela rader. Fulla rader försvinner. Spelet är slut när blocken når toppen.</p><p>Fyra rader på en gång ger mest poäng. Farten ökar för var tionde rad.</p><p>Svep i sidled för att flytta, tryck för att vrida, dra nedåt för att sänka och snärta till nedåt för att släppa. Svep uppåt eller tryck på Spara för att lägga undan ett block till senare.</p><p>På datorn: piltangenter flyttar och vrider, blanksteg släpper, C sparar och P pausar.</p></details></dialog>
+<script src="../xhu-vinst.js"></script>
 <script src="../xhu-duell.js"></script>
 <script>
 {
@@ -61,6 +62,7 @@ function say(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTime
 const KEY='xhu-block-v1',SKEY='xhu-block-stat-v1';let G,stat=load(SKEY)||{};
 const save=()=>G&&store(G.d?KEY+'-d':KEY,G),rec=l=>stat[l]??={p:0,v:0};
 function menu(h='Nytt spel',p=''){
+  if(p&&G.rec&&window.Vinst){Vinst(h,p,()=>G.d?window.Duell?.done():menu(),G.d?'Se ställningen':'Spela igen');return}
   if(p&&G.d){window.Duell?.done();return}
   $('mt').textContent=h;$('mp').textContent=p;$('mp').hidden=!p;
   $('lv').innerHTML=Object.entries(LV).map(([l,v])=>{const s=stat[l];return`<button data-l="${l}" aria-current="${l===G.lv}">${v.n}<small>${v.t}. ${s?.b?`Bäst ${(+s.b).toLocaleString('sv')} poäng`:'Inte spelad än'}</small></button>`}).join('');
@@ -89,7 +91,7 @@ function start(l,s,d){if(!d)store(KEY+'-d',null);G={lv:l,bn:0,...(d?{d}:{}),b:Ar
 const DU={id:'block',name:'Block',len:2,lv:LV,rule:'Högst poäng vinner. Alla får blocken i samma ordning.',start,now:()=>G,leave:()=>{G.d&&store(KEY+'-d',null);G=null},pause(){if(run)pause()},
   x:()=>[G.score,G.lines],rank:([s])=>s,text:([s])=>`${s.toLocaleString('sv')} poäng`,end(){G.over=1;run=false;save();cover('Slut','Spela igen')}};
 function open(){pause(G.over?'Slut':G.p?'Pausat':'Redo?',G.p?'Fortsätt':'Starta');size();info()}
-function next(k){k??=G.q.shift();if(G.q.length<7)G.q.push(...bag());G.cur=born(k);acc=lockT=resets=0;if(!fits(G.cur)){G.over=1;run=false;const s=rec(G.lv),b=G.score>(s.b||0);if(b)s.b=G.score;store(SKEY,stat);save();if(G.d)window.Duell?.log();cover('Slut','Spela igen');setTimeout(()=>G.over&&menu('Spelet är slut',`${G.score.toLocaleString('sv')} poäng och ${G.lines} rader${b?', ditt nya rekord på nivån':''}.`),900)}dirty=true}
+function next(k){k??=G.q.shift();if(G.q.length<7)G.q.push(...bag());G.cur=born(k);acc=lockT=resets=0;if(!fits(G.cur)){G.over=1;run=false;const s=rec(G.lv),b=G.score>(s.b||0);G.rec=b;if(b)s.b=G.score;store(SKEY,stat);save();if(G.d)window.Duell?.log();cover('Slut','Spela igen');setTimeout(()=>G.over&&menu(b?'Nytt rekord!':'Spelet är slut',`${G.score.toLocaleString('sv')} poäng och ${G.lines} rader.`),900)}dirty=true}
 function cover(t,b){$('cover').hidden=false;$('ct').textContent=t;$('go').textContent=b}
 function pause(t='Pausat',b='Fortsätt'){run=false;cover(t,b);save();dirty=true}
 function play(){if(G.over){start(G.lv)}if(document.querySelector('dialog[open]'))return;G.p=1;run=true;last=performance.now();$('cover').hidden=true;document.activeElement?.blur?.()}

@@ -49,6 +49,7 @@ footer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;paddin
 <div id="msg" role="status"></div>
 <dialog id="menu" aria-labelledby="mt"><h2 id="mt">Nytt spel</h2><p id="mp"></p><div class="lv" id="lv"></div><label class="opt"><input type="checkbox" role="switch" id="dim" checked>Tona ner låsta brickor</label><button id="close">Fortsätt spela</button>
 <details><summary>Så spelar du</summary><p>Plocka bort alla brickor, två likadana i taget. En bricka är fri när ingen ligger ovanpå den och när dess vänstra eller högra sida är öppen.</p><p>Tryck på en fri bricka och sedan på dess tvilling. De fyra blommorna passar ihop med varandra, och de fyra årstiderna likaså.</p><p>Varje bana går att klara från början. Tar paren slut kan du ångra eller blanda om brickorna som är kvar.</p></details></dialog>
+<script src="../xhu-vinst.js"></script>
 <script src="../xhu-duell.js"></script>
 <script>
 {
@@ -58,6 +59,7 @@ function say(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTime
 const KEY='xhu-mahjong-v1',SKEY='xhu-mahjong-stat-v1';let G,stat=load(SKEY)||{};
 const save=()=>G&&store(G.d?KEY+'-d':KEY,G),rec=l=>stat[l]??={p:0,v:0};
 function menu(h='Nytt spel',p=''){
+  if(p&&G.over===1&&window.Vinst){Vinst(h,p,()=>G.d?window.Duell?.done():menu(),G.d?'Se ställningen':'Spela igen');return}
   if(p&&G.d){window.Duell?.done();return}
   $('mt').textContent=h;$('mp').textContent=p;$('mp').hidden=!p;
   $('lv').innerHTML=Object.entries(LV).map(([l,v])=>{const s=stat[l];return`<button data-l="${l}" aria-current="${l===G.lv}">${v.n}<small>${v.t}. ${s?.p?`${+s.v} av ${+s.p} vunna${s.v?`, snabbast ${fmt(+s.t)}`:''}`:'Inte spelad än'}</small></button>`}).join('');
