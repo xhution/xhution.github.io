@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#000000">
-<meta name="description" content="xhu gaming server gör en gammal dator till en server som står på dygnet runt och pratar med xhu gaming OS: filer, besked, styrning från mobilen och väckning av speldatorn.">
+<meta name="description" content="xhu gaming server gör en gammal dator till en server som står på dygnet runt och pratar med xhu gaming OS: filer, USB-diskar, egen mediaserver, klipp, nattlig backup, spelläge, styrning från mobilen och väckning av speldatorn.">
 <title>xhu-gaming-server</title>
 <link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
@@ -30,6 +30,7 @@ li{margin:6px 0;max-width:68ch}ul,ol{padding-left:22px;margin:0}
 b{color:var(--lime);font-weight:600}
 kbd{background:#1a1a1a;border:1px solid #333;border-radius:5px;padding:1px 6px;font-size:13px;color:#ddd}
 .three figure:last-child img{max-width:300px;margin:auto}
+.three.two{grid-template-columns:1.6fr 1fr}.three.two figure:last-child img{max-width:360px}
 @media(max-width:700px){dl{grid-template-columns:1fr}dd{border:0;padding-top:0}dt{padding-bottom:2px}.get,.alt{display:block;text-align:center;margin:10px 0 0}.three{grid-template-columns:1fr}}
 </style>
 </head>
@@ -40,7 +41,7 @@ kbd{background:#1a1a1a;border:1px solid #333;border-radius:5px;padding:1px 6px;f
 <a class="get" href="https://pub-9eaa02279aaa402b9d0a6bb723e08b80.r2.dev/xhu-gaming-server-amd64.iso">Ladda ner ISO</a><a class="alt" href="https://pub-9eaa02279aaa402b9d0a6bb723e08b80.r2.dev/xhu-gaming-server-nvidia-amd64.iso">NVIDIA GTX 900/1000</a><a class="alt" href="https://github.com/xhution/xhu-gaming-server">GitHub</a>
 <p class="small">Skriv ISO:n till en USB-sticka (minst 16 GB) med Rufus eller Fedora Media Writer. Servern finns redan på stickan, så installationen kräver inget internet. Kräver en dator med minst 32 GB disk, nätverkskabel och helst 8 GB RAM. NVIDIA-versionen är till grafikkort i GTX 900- och 1000-serien, till exempel GTX 980M i MSI GT72. Kontrollsumma: <a href="https://pub-9eaa02279aaa402b9d0a6bb723e08b80.r2.dev/xhu-gaming-server-amd64.iso-CHECKSUM">vanlig</a> · <a href="https://pub-9eaa02279aaa402b9d0a6bb723e08b80.r2.dev/xhu-gaming-server-nvidia-amd64.iso-CHECKSUM">NVIDIA</a>.</p>
 
-<figure><img src="skarm.jpg" width="1500" height="844" alt="Serverns egen skärm: adress, parningskod, processor, minne, disk, anslutna enheter och senaste besked"><figcaption class="small">Serverns egen skärm. Skärmbild med exempeldata.</figcaption></figure>
+<figure><img src="skarm.jpg" width="1500" height="844" alt="Serverns egen skärm: adress, parningskod, processor, minne, disk, anslutna enheter och senaste besked"><figcaption class="small">Serverns egen skärm med tjänster, adresser och snabbkommandon. Skärmbild med exempeldata.</figcaption></figure>
 
 <h2>Vad den gör</h2>
 <dl>
@@ -51,6 +52,13 @@ kbd{background:#1a1a1a;border:1px solid #333;border-radius:5px;padding:1px 6px;f
 <dt>Filer i Dolphin</dt><dd>Servern dyker upp i Dolphins sidopanel utan lösenord. Högerklicka på en fil och välj <b>Skicka till xhu Server</b>.</dd>
 <dt>Styrs från mobilen</dt><dd>Webbsidan i mobilen visar hur servern mår. Därifrån kan du byta namn, uppdatera, starta om och stänga av den, och väcka speldatorn.</dd>
 <dt>Felsök</dt><dd>Ett klick kollar nätverk, brandvägg, kryptering, filer, väckning, klocka, disk och temperatur, och säger på svenska hur du rättar det som är fel.</dd>
+<dt>Appar med ett tryck</dt><dd><b>XHU Media Server</b> (TV:n hittar den via DLNA, webbspelare i xhu-stil och xhu Live), <b>Jellyfin</b>, <b>CS2-server</b>, ditt eget <b>CS2 Manager</b> och <b>lokal AI</b>. Installeras och styrs från xhu Server eller mobilen.</dd>
+<dt>xhu Live</dt><dd>Tryck <b>Sänd live</b> på speldatorn, så syns spelet med ljud på <code>/live</code> i mobilen, TV:n eller en annan dator. Stannar i hemnätverket.</dd>
+<dt>USB-diskar</dt><dd>Sätt i en disk, så monteras den själv i <b>Filer/USB</b> och syns i Dolphin och mediaservrarna. Montera, mata ut säkert, byt namn och välj skrivskydd från mobilen, xhu Server eller serverns skärm. Serverns egen disk rörs aldrig och inget formateras.</dd>
+<dt>Klipp till servern</dt><dd>Dina autoklipp och montage från xhu gaming OS hamnar själva i <b>Filer/Klipp</b> – aldrig medan du spelar.</dd>
+<dt>Backup varje natt</dt><dd>Inställningar, sparfiler och dina mappar på speldatorn säkerhetskopieras varje natt. Sparas i 5 veckor, och du får tillbaka valfri dag med ett klick utan att dina nuvarande filer rörs.</dd>
+<dt>Spelläge</dt><dd>När du spelar håller servern sig i bakgrunden: apparna får låg prioritet, uppdateringar och omstarter väntar, och notiserna kommer först när du har spelat klart.</dd>
+<dt>Två skärmar</dt><dd>En grafisk skärm med allt som är igång och en textskärm. Växla med <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F2</kbd> och <kbd>Alt</kbd>+<kbd>F1</kbd>.</dd>
 <dt>Sköter sig själv</dt><dd>Uppdaterar sig själv på natten och somnar inte när locket stängs. Den har inget skrivbord, så all kraft går till servern.</dd>
 </dl>
 
@@ -60,9 +68,14 @@ kbd{background:#1a1a1a;border:1px solid #333;border-radius:5px;padding:1px 6px;f
 <figure><img src="mobil.jpg" width="390" height="1242" alt="Serverns webbsida i mobilen"><figcaption class="small">Webbsidan i mobilen.</figcaption></figure>
 </div>
 
+<div class="three two">
+<figure><img src="textskarm.jpg" width="1300" height="826" alt="Serverns textskärm: adress, kod, tjänster med adresser och snabbkommandon" loading="lazy"><figcaption class="small">Textskärmen, <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F2</kbd>.</figcaption></figure>
+<figure><img src="usb.jpg" width="716" height="850" alt="USB-diskar i mobilen: montera, mata ut och inställningar" loading="lazy"><figcaption class="small">USB-diskar i mobilen.</figcaption></figure>
+</div>
+
 <h2>Kom igång</h2>
 <ol>
-<li>Ladda ner ISO:n, skriv den till en USB-sticka och starta den gamla datorn från stickan. På MSI-datorer ger <kbd>F11</kbd> oftast startmenyn.</li>
+<li>Ladda ner ISO:n, skriv den till en USB-sticka (i Rufus: välj <b>DD-läge</b> när den frågar) och starta den gamla datorn från stickan. På MSI-datorer ger <kbd>F11</kbd> oftast startmenyn.</li>
 <li><b>Installera xhu gaming server</b> öppnas av sig själv. Välj disk och skriv diskens namn för att bekräfta. Hela disken raderas.</li>
 <li>När terminalen säger <b>Klart</b>: ta ur USB-stickan och starta om. Skärmen visar adress och parningskod.</li>
 <li>På speldatorn: <b>Portal → Hantera xhu → xhu Server</b> och skriv koden. I mobilen: öppna adressen och skriv koden. Välj <b>Lägg till på hemskärmen</b> i Safari för att få den som en app.</li>
@@ -70,11 +83,13 @@ kbd{background:#1a1a1a;border:1px solid #333;border-radius:5px;padding:1px 6px;f
 
 <h2>Bra att veta</h2>
 <ul>
-<li>För NVIDIA-versionen behöver du stänga av <b>Secure Boot</b> i datorns BIOS.</li>
+<li>För NVIDIA-versionen behöver du stänga av <b>Secure Boot</b> i datorns BIOS. På MSI: <kbd>Delete</kbd> vid start, sedan Security → Secure Boot → Disabled.</li>
 <li>Om du vill väcka speldatorn: tryck <b>Låt servern väcka datorn</b> i xhu Server, slå på <b>Wake on LAN</b> i speldatorns BIOS och använd nätverkskabel.</li>
 <li>Vill du testa i VMware först, finns en färdig disk under <a href="https://github.com/xhution/xhu-gaming-server/actions">Actions</a> på GitHub. Kräver inloggning. Välj nätverk <b>Bridged</b>.</li>
 <li>Webbsidan i mobilen är okrypterad och bara till för hemnätverket. Öppna inte port 8484 mot internet.</li>
-<li>Logga in på servern med <kbd>Alt+F2</kbd>. Användaren är <b>xhu</b> och det tillfälliga lösenordet <b>xhu</b> måste bytas första gången.</li>
+<li>Logga in på servern med <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F3</kbd>. Användaren är <b>xhu</b> och det tillfälliga lösenordet <b>xhu</b> måste bytas första gången.</li>
+<li>Locket kan vara stängt. Stäng av säkert genom att trycka en gång på strömknappen.</li>
+<li>USB-diskar: exFAT, FAT32, NTFS, ext4, XFS och Btrfs. Mac-diskar går bara att läsa, och krypterade diskar stöds inte än.</li>
 </ul>
 <p class="small">Byggt på Fedora bootc. Öppen källkod på <a href="https://github.com/xhution/xhu-gaming-server">github.com/xhution/xhu-gaming-server</a>.</p>
 </main></body></html>
