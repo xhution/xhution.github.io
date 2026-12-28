@@ -82,6 +82,7 @@ details{margin-top:14px;border-top:1px solid var(--line)}summary{cursor:pointer;
 <label class="opt"><input type="checkbox" role="switch" id="free" checked>Dela ut även med tomma högar</label>
 <div class="row"><button id="restart">Börja om given</button><button id="close">Fortsätt spela</button></div>
 <details><summary>Så spelar du</summary><p>Bygg följder från kung ner till ess i samma färg. En hel följd plockas bort från bordet, och när alla åtta är borta har du vunnit.</p><p>Tryck på ett kort så flyttas det till bästa platsen, eller dra det dit du vill. Ett kort får ligga på vilket kort som helst som är ett steg högre, men bara följder i samma färg kan flyttas ihop.</p><p>Fyllda och mörka kort turas om i en följd, så ett fyllt kort passar alltid på ett mörkt och tvärtom. Spader är lime, hjärter röda, klöver vita och ruter blå.</p><p>Dela ut lägger ett nytt kort på varje hög. Med ”Dela ut även med tomma högar” på går det alltid. Stäng av det för den klassiska regeln, där alla tio högar måste ha minst ett kort först.</p><p>Du börjar med 500 poäng. Varje drag och ångring kostar 1, varje hel följd ger 100.</p></details></dialog>
+<script src="../xhu-duell.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),board=$('board'),R=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
@@ -107,7 +108,7 @@ function fresh(lv,seed=Math.random()*2**31|0){
   return{lv,seed,cols,up,stock:o.slice(54),done:[],score:500,moves:0,time:0,won:false,hist:[]}
 }
 const snap=()=>JSON.stringify([G.cols,G.up,G.stock,G.done,G.score]);
-const save=()=>store(KEY,{...G,hist:G.hist.slice(-40)});
+const save=()=>G&&store(G.d?KEY+'-d':KEY,{...G,hist:G.hist.slice(-40)});
 
 function build(){
   deck=deckFor(G.lv);els.forEach(e=>e.remove());pos=[];
@@ -166,7 +167,7 @@ function commit(before,stag){
   G.cols.forEach(c=>{
     if(c.length>12&&runStart(c)<=c.length-13&&deck[c.at(-1)].r===1){const run=c.splice(-13);G.done.push(run);G.score+=100;got=true;run.forEach((id,i)=>stag[id]=200+(12-i)*35)}
     if(c.length)G.up[c.at(-1)]=1});
-  if(G.done.length===8){G.won=true;const s=stat[G.lv]??={p:1,v:0};s.v++;s.b=Math.max(s.b||0,G.score);s.t=Math.min(s.t||1e9,G.time);store(SKEY,stat)}
+  if(G.done.length===8){G.won=true;const s=stat[G.lv]??={p:1,v:0};s.v++;s.b=Math.max(s.b||0,G.score);s.t=Math.min(s.t||1e9,G.time);store(SKEY,stat);if(G.d){window.Duell?.log();setTimeout(()=>G?.won&&G.d&&window.Duell?.done(),2600)}}
   save();unhint();draw(stag);
   if(got&&!G.won)say(`Hel följd! ${G.done.length} av 8 klara.`);
   else if(!G.won&&!G.stock.length&&!findMoves().length)say('Inga bra drag kvar. Ångra eller starta ett nytt spel.');
@@ -235,31 +236,33 @@ function clearCur(){document.querySelectorAll('.cur').forEach(e=>e.classList.rem
 function showCur(){clearCur();const c=G.cols[cur.c];if(!c.length){say(`Hög ${cur.c+1} är tom`);return}
   cur.i=Math.max(c.findIndex(id=>G.up[id]),Math.min(cur.i,c.length-1));const id=c[cur.i];els[id].classList.add('cur');say(`${NAME[deck[id].s]} ${R[deck[id].r]}, hög ${cur.c+1}`)}
 addEventListener('keydown',e=>{
-  if($('menu').open||e.ctrlKey&&e.key!=='z'||e.metaKey&&e.key!=='z'||e.altKey)return;const k=e.key.toLowerCase();
+  if(document.querySelector('dialog[open]')||e.ctrlKey&&e.key!=='z'||e.metaKey&&e.key!=='z'||e.altKey)return;const k=e.key.toLowerCase();
   if(k==='u'||k==='z')undo();else if(k==='h')hint();else if(k==='d')dealRow();else if(k==='n')menu();
   else if(k.startsWith('arrow')&&!G.won){e.preventDefault();if(!cur)cur={c:0,i:99};else if(k==='arrowleft')cur={c:(cur.c+9)%10,i:99};else if(k==='arrowright')cur={c:(cur.c+1)%10,i:99};else cur.i+=k==='arrowup'?-1:1;showCur()}
   else if((k==='enter'||k===' ')&&cur&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();if(G.cols[cur.c].length){const c=cur.c;tap(c,cur.i);cur={c,i:99}}}
 });
 
-function start(lv,seed){G=fresh(lv,seed);hints=[];cur=null;build();const m=geo;
+const DU={id:'spindelharpa',name:'Spindelharpa',len:2,lv:LV,rule:'Flest hela följder vinner, sedan högst poäng. Kör du fast kan du lämna in det du har.',start:(l,s,d)=>start(+l,s,d),now:()=>G,leave:()=>{G.d&&store(KEY+'-d',null);G=null},
+  x:()=>[G.done.length,G.score],rank:([n,p])=>n*1e5+p,text:([n,p])=>`${n} av 8, ${p.toLocaleString('sv')} p`,end(){save()}};
+function start(lv,seed,d){if(!d)store(KEY+'-d',null);G=fresh(lv,seed);if(d)G.d=d;hints=[];cur=null;build();const m=geo;
   els.forEach((e,id)=>{pos[id]={x:colX(9),y:10,z:0};put(e,colX(9),10)});void board.offsetWidth;
   const st={};G.cols.forEach((c,i)=>c.forEach((id,j)=>st[id]=(j*10+i)*9));draw(st);save()}
 function menu(){
   $('lv').innerHTML=Object.entries(LV).map(([l,v])=>{const s=stat[l];return`<button data-l="${l}" aria-current="${+l===G.lv}"><span class="ic">${v.s.map(x=>ico(x,'s'+x)).join('')}</span><span>${v.n}</span><small>${v.t}. ${s?.p?`${+s.v} av ${+s.p} vunna${s.v?`, bäst ${+s.b} poäng, snabbast ${fmt(+s.t)}`:''}`:'Inte spelad än'}</small></button>`}).join('');
-  $('close').hidden=G.won;$('menu').showModal();
+  $('close').hidden=G.won;$('restart').hidden=!!G.d;$('menu').showModal();
 }
 $('lv').onclick=e=>{const b=e.target.closest('button');if(b){$('menu').close();start(+b.dataset.l)}};
 $('restart').onclick=()=>{$('menu').close();start(G.lv,G.seed)};$('close').onclick=()=>$('menu').close();
 $('free').checked=load(FKEY)!==false;$('free').onchange=e=>store(FKEY,e.target.checked);
 $('new').onclick=menu;$('again').onclick=menu;$('undo').onclick=undo;$('hint').onclick=hint;$('deal').onclick=$('stockhit').onclick=dealRow;
-setInterval(()=>{if(G&&G.moves&&!G.won&&!document.hidden&&!$('menu').open){G.time++;clock();if(G.time%5===0)save()}},1000);
+setInterval(()=>{if(G&&G.moves&&!G.won&&!document.hidden&&!document.querySelector('dialog[open]')){G.time++;clock();if(G.time%5===0)save()}},1000);
 addEventListener('pagehide',()=>G&&save());
 
 const ok=g=>g&&LV[g.lv]&&g.cols?.length===10&&g.up?.length===104;
 let begun=false;
-function boot(d){if(begun)return;begun=true;measure();const g=ok(d?.g)?d.g:load(KEY);
+function boot(d){if(begun)return;begun=true;measure();const k=load(KEY+'-d'),g=ok(d?.g)?d.g:ok(k)&&!k.won?k:load(KEY);
   if(ok(g)&&!g.won){G=g;build();draw()}else start(ok(g)?g.lv:1);
-  const ro=new ResizeObserver(()=>{if(drag)return;measure();draw()});ro.observe(board)}
+  const ro=new ResizeObserver(()=>{if(drag)return;measure();draw()});ro.observe(board);window.Duell?.init(DU)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({g:{...G,hist:G.hist.slice(-40)}}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }

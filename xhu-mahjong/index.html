@@ -49,22 +49,24 @@ footer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;paddin
 <div id="msg" role="status"></div>
 <dialog id="menu" aria-labelledby="mt"><h2 id="mt">Nytt spel</h2><p id="mp"></p><div class="lv" id="lv"></div><label class="opt"><input type="checkbox" role="switch" id="dim" checked>Tona ner låsta brickor</label><button id="close">Fortsätt spela</button>
 <details><summary>Så spelar du</summary><p>Plocka bort alla brickor, två likadana i taget. En bricka är fri när ingen ligger ovanpå den och när dess vänstra eller högra sida är öppen.</p><p>Tryck på en fri bricka och sedan på dess tvilling. De fyra blommorna passar ihop med varandra, och de fyra årstiderna likaså.</p><p>Varje bana går att klara från början. Tar paren slut kan du ångra eller blanda om brickorna som är kvar.</p></details></dialog>
+<script src="../xhu-duell.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const fmt=t=>`${t/60|0}:${String(t%60).padStart(2,'0')}`;let msgT;
 function say(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(msgT);msgT=setTimeout(()=>m.classList.remove('on'),2200)}
 const KEY='xhu-mahjong-v1',SKEY='xhu-mahjong-stat-v1';let G,stat=load(SKEY)||{};
-const save=()=>G&&store(KEY,G),rec=l=>stat[l]??={p:0,v:0};
+const save=()=>G&&store(G.d?KEY+'-d':KEY,G),rec=l=>stat[l]??={p:0,v:0};
 function menu(h='Nytt spel',p=''){
+  if(p&&G.d){window.Duell?.done();return}
   $('mt').textContent=h;$('mp').textContent=p;$('mp').hidden=!p;
   $('lv').innerHTML=Object.entries(LV).map(([l,v])=>{const s=stat[l];return`<button data-l="${l}" aria-current="${l===G.lv}">${v.n}<small>${v.t}. ${s?.p?`${+s.v} av ${+s.p} vunna${s.v?`, snabbast ${fmt(+s.t)}`:''}`:'Inte spelad än'}</small></button>`}).join('');
   $('close').textContent=G.over?'Visa brädet':'Fortsätt spela';if(!$('menu').open)$('menu').showModal();
 }
-function finish(won){const s=rec(G.lv);let best=false;if(won){s.v++;best=!s.t||G.time<s.t;if(best)s.t=G.time}store(SKEY,stat);save();return best}
+function finish(won){const s=rec(G.lv);let best=false;if(won){s.v++;best=!s.t||G.time<s.t;if(best)s.t=G.time}store(SKEY,stat);save();if(G.d)window.Duell?.log();return best}
 $('lv').onclick=e=>{const b=e.target.closest('button');if(b){$('menu').close();start(b.dataset.l)}};
 $('close').onclick=()=>$('menu').close();$('new').onclick=()=>menu();
-setInterval(()=>{if(G&&G.on&&!G.over&&!document.hidden&&!$('menu').open){G.time++;$('time').textContent=fmt(G.time);if(G.time%5===0)save()}},1000);
+setInterval(()=>{if(G&&G.on&&!G.over&&!document.hidden&&!document.querySelector('dialog[open]')){G.time++;$('time').textContent=fmt(G.time);if(G.time%5===0)save()}},1000);
 addEventListener('pagehide',save);
 // Platser i halva brickor: [x, y, lager]
 const rect=(x,y,w,h,z)=>Array.from({length:w*h},(_,i)=>[(x+i%w)*2,(y+(i/w|0))*2,z]),row=(x,n,y,z)=>rect(x,y,n,1,z);
@@ -91,13 +93,16 @@ const grp=k=>k>37?99:k>33?98:k;
 const Bd=$('b'),M=$('m');let els=[],sel=-1,hi=0,hT;
 const valid=g=>g&&LV[g.lv]&&g.k?.length===LV[g.lv].m.length&&g.on1?.length===g.k.length;
 const pos=()=>LV[G.lv].m,free=(i,on,P=pos())=>{const[x,y,z]=P[i];let l=false,r=false;for(let j=0;j<P.length;j++){if(!on[j]||j===i)continue;const[a,b,c]=P[j];if(Math.abs(b-y)>1)continue;if(c===z+1&&Math.abs(a-x)<2)return false;if(c===z){if(a===x-2)l=true;if(a===x+2)r=true}}return!(l&&r)};
-const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let rnd=Math.random;const mix=a=>{for(let i=a.length-1;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 // Lägger ut paren baklänges så att det alltid finns en lösning
 function deal(P,on0,pairs){for(let t=0;t<400;t++){const on=on0.slice(),k=Array(P.length).fill(-1),q=mix(pairs.slice());let good=true;
-  while(q.length){const f=mix(P.map((_,i)=>i).filter(i=>on[i]&&free(i,on,P)));if(f.length<2){good=false;break}f.sort((a,b)=>P[b][2]-P[a][2]+(Math.random()-.5)*3);const[a,b]=q.pop();k[f[0]]=a;k[f[1]]=b;on[f[0]]=on[f[1]]=0}
+  while(q.length){const f=mix(P.map((_,i)=>i).filter(i=>on[i]&&free(i,on,P)));if(f.length<2){good=false;break}const z={};f.forEach(i=>z[i]=P[i][2]+rnd()*2.4);f.sort((a,b)=>z[b]-z[a]);const[a,b]=q.pop();k[f[0]]=a;k[f[1]]=b;on[f[0]]=on[f[1]]=0}
   if(good)return k}return null}
-function start(l){const P=LV[l].m,on=Array(P.length).fill(1);let q=[];for(let k=0;k<34;k++)q.push([k,k],[k,k]);const f=mix([34,35,36,37]),s=mix([38,39,40,41]);q.push([f[0],f[1]],[f[2],f[3]],[s[0],s[1]],[s[2],s[3]]);
-  q=mix(q).slice(0,P.length/2);G={lv:l,k:deal(P,on,q),on1:on,h:[],time:0,on:false,over:0,tips:0,mixes:0};open();save()}
+function start(l,sd,d){if(!d)store(KEY+'-d',null);rnd=d?Duell.rng(sd):Math.random;const P=LV[l].m,on=Array(P.length).fill(1);let q=[];for(let k=0;k<34;k++)q.push([k,k],[k,k]);const f=mix([34,35,36,37]),s=mix([38,39,40,41]);q.push([f[0],f[1]],[f[2],f[3]],[s[0],s[1]],[s[2],s[3]]);
+  q=mix(q).slice(0,P.length/2);G={lv:l,k:deal(P,on,q),on1:on,h:[],time:0,on:false,over:0,tips:0,mixes:0};rnd=Math.random;if(d){G.d=d;G.on=true;rec(l).p++;store(SKEY,stat)}open();save()}
+const DU={id:'mahjong',name:'Mahjong',len:5,lv:LV,rule:'Snabbast vinner. Varje tips och varje blandning lägger till 30 sekunder.',start,now:()=>G,leave:()=>{G.d&&store(KEY+'-d',null);G=null},
+  x:()=>[G.over===1?1:0,G.time,G.tips,G.mixes,G.on1.filter(Boolean).length],rank:([w,t,h,m,n])=>w?1e8-t-30*(h+m):1000-Math.min(n,999),text:([w,t,h,m,n])=>w?fmt(t+30*(h+m)):`${n} brickor kvar`,
+  end(){G.over=-1;save();draw()}};
 function open(){sel=-1;Bd.innerHTML='';const P=pos();els=[];P.map((_,i)=>i).sort((a,b)=>P[a][2]-P[b][2]||P[a][0]+P[a][1]-P[b][0]-P[b][1]).forEach((i,n)=>{const e=document.createElement('button');e.dataset.i=i;e.style.zIndex=n;Bd.append(e);els[i]=e});faces();fit();draw()}
 const faces=()=>els.forEach((e,i)=>{e.innerHTML=face(G.k[i])});
 function fit(){const P=pos(),X=Math.max(...P.map(p=>p[0]))/2+1,Y=Math.max(...P.map(p=>p[1]))/2+1,Z=Math.max(...P.map(p=>p[2]));
@@ -116,12 +121,12 @@ Bd.onclick=e=>{const t=e.target.closest('.t');if(!t||G.over)return;const i=+t.da
   else sel=i;draw()};
 $('undo').onclick=()=>{const p=G.h.pop();if(p){p.forEach(i=>G.on1[i]=1);sel=-1;draw();save()}};
 $('hint').onclick=()=>{const p=pairs();if(!p.length){say('Inga par kvar. Blanda eller ångra.');return}sel=-1;draw();G.tips++;p[hi++%p.length].forEach(i=>els[i].classList.add('hint'));clearTimeout(hT);hT=setTimeout(()=>els.forEach(e=>e.classList.remove('hint')),1700)};
-$('mix').onclick=()=>{const g={};G.k.forEach((k,i)=>G.on1[i]&&(g[grp(k)]??=[]).push(k));const q=Object.values(g).flatMap(a=>Array.from({length:a.length/2},(_,i)=>[a[2*i],a[2*i+1]])),k=deal(pos(),G.on1,q);
+$('mix').onclick=()=>{if(G.d)rnd=Duell.rng(G.d.s+G.mixes+1|0);const g={};G.k.forEach((k,i)=>G.on1[i]&&(g[grp(k)]??=[]).push(k));const q=Object.values(g).flatMap(a=>Array.from({length:a.length/2},(_,i)=>[a[2*i],a[2*i+1]])),k=deal(pos(),G.on1,q);rnd=Math.random;
   if(!k){say('Det går inte att blanda så att paren går ut. Ångra några drag först.');return}begin();G.k=G.k.map((o,i)=>G.on1[i]?k[i]:o);G.h=[];G.mixes++;sel=-1;faces();draw();save();say('Blandat!')};
 $('dim').checked=load('xhu-mahjong-dim-v1')!==false;$('dim').onchange=e=>{store('xhu-mahjong-dim-v1',e.target.checked);draw()};
-addEventListener('keydown',e=>{if($('menu').open||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(k==='u'||k==='z')$('undo').click();else if(k==='h')$('hint').click();else if(k==='n')menu();else if(k==='escape'){sel=-1;draw()}});
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(k==='u'||k==='z')$('undo').click();else if(k==='h')$('hint').click();else if(k==='n')menu();else if(k==='escape'){sel=-1;draw()}});
 const ro=new ResizeObserver(()=>G&&fit());ro.observe(M);
-let begun=false;function boot(d){if(begun)return;begun=true;const g=valid(d?.g)?d.g:load(KEY);if(valid(g)&&!g.over){G=g;open()}else start(valid(g)?g.lv:'l')}
+let begun=false;function boot(d){if(begun)return;begun=true;const k=load(KEY+'-d'),g=valid(d?.g)?d.g:valid(k)&&!k.over?k:load(KEY);if(valid(g)&&!g.over){G=g;open()}else start(valid(g)?g.lv:'l');window.Duell?.init(DU)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({g:G}));hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script></body></html>

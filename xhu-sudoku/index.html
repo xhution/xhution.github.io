@@ -43,41 +43,44 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 .c.sel{background:var(--lime);color:#000}.c.sel.bad{background:#ff6b6b;color:#000}
 .c.pop{animation:pop .5s}@keyframes pop{30%{background:var(--lime);color:#000}}
 .nt{position:absolute;inset:5%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;font-size:calc(var(--b)*.027);font-weight:700;color:#c8c8c8}.sel .nt{color:#000}.nt .h{color:#000;background:var(--lime);border-radius:3px;padding:0 .25em}
+body.duell #b{--b:max(280px,min(100vw - 24px,100dvh - 344px))}
 #side{width:min(100%,560px);display:grid;gap:10px}
 #pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
 #pad button{padding:0;min-height:58px;border-radius:12px;font-size:25px;font-weight:900;color:var(--lime);display:grid;place-content:center;gap:3px}#pad small{font-size:13px;font-weight:500;color:var(--dim)}
 #pad button:disabled{color:#4a4a4a}#pad button:disabled small{visibility:hidden}
 #tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#tools button{padding:0}
 #note[aria-pressed=true]{background:var(--lime);color:#000;border-color:var(--lime)}
-@media(min-width:680px) and (min-aspect-ratio:1/1){main{flex-direction:row;gap:28px}#b{--b:max(280px,min(100vw - 350px,100vh - 100px,720px))}#side{width:270px;flex:none}#pad{grid-template-columns:repeat(3,1fr);gap:8px}#pad button{min-height:clamp(50px,11vh,78px);font-size:30px}#tools{grid-template-columns:1fr 1fr}}
+@media(min-width:680px) and (min-aspect-ratio:1/1){main{flex-direction:row;gap:28px}#b{--b:max(280px,min(100vw - 350px,100vh - 100px,720px))}body.duell #b{--b:max(280px,min(100vw - 350px,100vh - 144px,720px))}#side{width:270px;flex:none}#pad{grid-template-columns:repeat(3,1fr);gap:8px}#pad button{min-height:clamp(50px,11vh,78px);font-size:30px}#tools{grid-template-columns:1fr 1fr}}
 </style>
 <main><div id="b" tabindex="0" role="grid" aria-label="Sudokubräde. Piltangenter flyttar, 1 till 9 skriver, N växlar anteckningar."></div>
 <div id="side"><div id="pad"></div><div id="tools"><button id="undo">Ångra</button><button id="del">Sudda</button><button id="note" aria-pressed="false">Anteckna</button><button id="hint">Tips</button></div></div></main>
 <div id="msg" role="status"></div>
 <dialog id="menu" aria-labelledby="mt"><h2 id="mt">Nytt spel</h2><p id="mp"></p><div class="lv" id="lv"></div><label class="opt"><input type="checkbox" role="switch" id="chk" checked>Visa fel direkt</label><button id="close">Fortsätt spela</button>
 <details><summary>Så spelar du</summary><p>Fyll brädet så att varje rad, kolumn och 3 × 3-ruta innehåller 1 till 9, var siffra en gång. Varje pussel har bara en lösning.</p><p>Tryck på en ruta och sedan på en siffra. Vita siffror är givna, lime är dina egna. Alla likadana siffror lyser upp.</p><p>Med Anteckna skriver du små siffror som minnesstöd. De försvinner av sig själva när du sätter siffran i samma rad, kolumn eller ruta.</p><p>Tips fyller i en ruta och förklarar varför. Stänger du av Visa fel direkt markeras bara siffror som krockar med varandra.</p></details></dialog>
+<script src="../xhu-duell.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const fmt=t=>`${t/60|0}:${String(t%60).padStart(2,'0')}`;let msgT;
 function say(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(msgT);msgT=setTimeout(()=>m.classList.remove('on'),2200)}
 const KEY='xhu-sudoku-v1',SKEY='xhu-sudoku-stat-v1';let G,stat=load(SKEY)||{};
-const save=()=>G&&store(KEY,G),rec=l=>stat[l]??={p:0,v:0};
+const save=()=>G&&store(G.d?KEY+'-d':KEY,G),rec=l=>stat[l]??={p:0,v:0};
 function menu(h='Nytt spel',p=''){
+  if(p&&G.d){window.Duell?.done();return}
   $('mt').textContent=h;$('mp').textContent=p;$('mp').hidden=!p;
   $('lv').innerHTML=Object.entries(LV).map(([l,v])=>{const s=stat[l];return`<button data-l="${l}" aria-current="${l===G.lv}">${v.n}<small>${v.t}. ${s?.p?`${+s.v} av ${+s.p} vunna${s.v?`, snabbast ${fmt(+s.t)}`:''}`:'Inte spelad än'}</small></button>`}).join('');
   $('close').textContent=G.over?'Visa brädet':'Fortsätt spela';if(!$('menu').open)$('menu').showModal();
 }
-function finish(won){const s=rec(G.lv);let best=false;if(won){s.v++;best=!s.t||G.time<s.t;if(best)s.t=G.time}store(SKEY,stat);save();return best}
+function finish(won){const s=rec(G.lv);let best=false;if(won){s.v++;best=!s.t||G.time<s.t;if(best)s.t=G.time}store(SKEY,stat);save();if(G.d)window.Duell?.log();return best}
 $('lv').onclick=e=>{const b=e.target.closest('button');if(b){$('menu').close();start(b.dataset.l)}};
 $('close').onclick=()=>$('menu').close();$('new').onclick=()=>menu();
-setInterval(()=>{if(G&&G.on&&!G.over&&!document.hidden&&!$('menu').open){G.time++;$('time').textContent=fmt(G.time);if(G.time%5===0)save()}},1000);
+setInterval(()=>{if(G&&G.on&&!G.over&&!document.hidden&&!document.querySelector('dialog[open]')){G.time++;$('time').textContent=fmt(G.time);if(G.time%5===0)save()}},1000);
 addEventListener('pagehide',save);
 const LV={l:{n:'Lätt',t:'Många givna siffror',k:42,e:1},m:{n:'Medel',t:'Färre siffror, enkel logik',k:33,e:1},s:{n:'Svår',t:'Få siffror',k:28},x:{n:'Expert',t:'Så få siffror som möjligt',k:22}};
 const ROW=i=>i/9|0,COL=i=>i%9,BOX=i=>(i/27|0)*3+(i%9/3|0),I=[...Array(81).keys()];
 const U=[ROW,COL,BOX].flatMap(f=>Array.from({length:9},(_,k)=>I.filter(i=>f(i)===k)));
 const PE=I.map(i=>[...new Set(U.filter(u=>u.includes(i)).flat())].filter(j=>j!==i));
-const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let rnd=Math.random;const mix=a=>{for(let i=a.length-1;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const cand=(g,i)=>{let m=0;for(const j of PE[i])m|=1<<g[j];return[1,2,3,4,5,6,7,8,9].filter(n=>!(m>>n&1))};
 // Räknar lösningar upp till max och fyller g med den första
 function solve(g,max,out){let b=-1,bc=null;for(let i=0;i<81;i++)if(!g[i]){const c=cand(g,i);if(!bc||c.length<bc.length){b=i;bc=c;if(c.length<2)break}}
@@ -94,9 +97,12 @@ function make(l){const o={n:0};solve(Array(81).fill(0),1,o);const sol=o.s,p=sol.
   for(const i of mix(I.slice())){if(k<=LV[l].k)break;const v=p[i];p[i]=0;if(LV[l].e?easy(p):solve(p.slice(),2,{n:0})===1)k--;else p[i]=v}return{p,sol}}
 const B=$('b');let els,notes=false;
 const valid=g=>g&&LV[g.lv]&&g.v?.length===81&&g.sol?.length===81&&g.p?.length===81;
-function start(l){const{p,sol}=make(l);G={lv:l,p,sol,v:p.slice(),nt:Array(81).fill(0),sel:p.indexOf(0),err:0,time:0,on:false,over:0,h:[],tips:0};open();save()}
+function start(l,s,d){if(!d)store(KEY+'-d',null);rnd=d?Duell.rng(s):Math.random;const{p,sol}=make(l);rnd=Math.random;G={lv:l,p,sol,v:p.slice(),nt:Array(81).fill(0),sel:p.indexOf(0),err:0,time:0,on:false,over:0,h:[],tips:0};if(d){G.d=d;G.on=true;rec(l).p++;store(SKEY,stat)}open();save()}
+const DU={id:'sudoku',name:'Sudoku',len:5,lv:LV,rule:'Snabbast vinner. Varje fel och varje tips lägger till 30 sekunder. Fel visas alltid i tävlingar.',start,now:()=>G,leave:()=>{G.d&&store(KEY+'-d',null);G=null},
+  x:()=>[G.over===1?1:0,G.time,G.err,G.tips,G.v.filter((v,i)=>v&&!G.p[i]&&v===G.sol[i]).length],rank:([w,t,e,h,n])=>w?1e8-t-30*(e+h):n,text:([w,t,e,h,n])=>w?fmt(t+30*(e+h)):`${n} rätta siffror`,
+  end(){G.over=-1;save();draw()}};
 function open(){B.innerHTML='<div class="c" role="gridcell"></div>'.repeat(81);els=[...B.children];draw()}
-const wrong=i=>G.v[i]&&!G.p[i]&&($('chk').checked&&G.v[i]!==G.sol[i])||G.v[i]&&PE[i].some(j=>G.v[j]===G.v[i]);
+const wrong=i=>G.v[i]&&!G.p[i]&&(($('chk').checked||G.d)&&G.v[i]!==G.sol[i])||G.v[i]&&PE[i].some(j=>G.v[j]===G.v[i]);
 function draw(){
   const s=G.sel,n=s>=0?G.v[s]:0;
   els.forEach((e,i)=>{const v=G.v[i];e.className='c'+(G.p[i]?' g':'')+(s>=0&&PE[s].includes(i)?' peer':'')+(n&&v===n?' same':'')+(wrong(i)?' bad':'')+(i===s?' sel':'');
@@ -108,7 +114,7 @@ function draw(){
 const push=()=>{G.h.push([G.v.slice(),G.nt.slice()]);if(G.h.length>120)G.h.shift();if(!G.on){G.on=true;rec(G.lv).p++;store(SKEY,stat)}};
 function set(n){const i=G.sel;if(G.over||i<0||G.p[i])return;
   if(notes){if(G.v[i])return;push();G.nt[i]^=1<<n;draw();save();return}
-  push();if(G.v[i]===n)G.v[i]=0;else{G.v[i]=n;G.nt[i]=0;if($('chk').checked&&n!==G.sol[i])G.err++;else PE[i].forEach(j=>G.nt[j]&=~(1<<n))}
+  push();if(G.v[i]===n)G.v[i]=0;else{G.v[i]=n;G.nt[i]=0;if(($('chk').checked||G.d)&&n!==G.sol[i])G.err++;else PE[i].forEach(j=>G.nt[j]&=~(1<<n))}
   after(i)}
 function after(i){
   draw();
@@ -127,11 +133,11 @@ B.addEventListener('pointerdown',e=>{const i=els.indexOf(e.target.closest('.c'))
 $('pad').onclick=e=>{const b=e.target.closest('button');if(b)set(+b.dataset.n)};
 $('undo').onclick=undo;$('del').onclick=erase;$('hint').onclick=hint;$('note').onclick=()=>setNotes(!notes);
 $('chk').checked=load('xhu-sudoku-fel-v1')!==false;$('chk').onchange=e=>{store('xhu-sudoku-fel-v1',e.target.checked);draw()};
-addEventListener('keydown',e=>{if($('menu').open)return;const k=e.key;if((e.ctrlKey||e.metaKey)&&k!=='z'||e.altKey)return;
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;const k=e.key;if((e.ctrlKey||e.metaKey)&&k!=='z'||e.altKey)return;
   const D={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[k];
   if(D&&!G.over){e.preventDefault();const s=Math.max(0,G.sel);G.sel=(ROW(s)+D[0]+9)%9*9+(COL(s)+D[1]+9)%9;draw()}
   else if(/^[1-9]$/.test(k))set(+k);else if(k==='Backspace'||k==='Delete'||k==='0')erase();else if(k==='n')setNotes(!notes);else if(k==='z'||k==='u')undo();else if(k==='h')hint()});
-let begun=false;function boot(d){if(begun)return;begun=true;const g=valid(d?.g)?d.g:load(KEY);if(valid(g)&&!g.over){G=g;open()}else start(valid(g)?g.lv:'l')}
+let begun=false;function boot(d){if(begun)return;begun=true;const k=load(KEY+'-d'),g=valid(d?.g)?d.g:valid(k)&&!k.over?k:load(KEY);if(valid(g)&&!g.over){G=g;open()}else start(valid(g)?g.lv:'l');window.Duell?.init(DU)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({g:G}));hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script></body></html>

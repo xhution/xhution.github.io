@@ -56,22 +56,24 @@ footer>button{font-size:24px;width:52px;height:54px;padding:0;flex:none}
 <div id="msg" role="status"></div>
 <dialog id="menu" aria-labelledby="mt"><h2 id="mt">Nytt spel</h2><p id="mp"></p><div class="lv" id="lv"></div><button id="close">Fortsätt spela</button>
 <details><summary>Så spelar du</summary><p>Öppna alla rutor som inte har en mina. Siffran visar hur många minor som finns i rutorna runt omkring.</p><p>Tryck för att öppna. Håll inne, högerklicka eller välj Flagga för att markera en mina. Första rutan är alltid säker.</p><p>Tryck på en siffra som redan har rätt antal flaggor runt sig, så öppnas resten av grannarna. Men sitter en flagga fel smäller det.</p><p>På stora bräden kan du dra för att flytta dig och zooma med plus och minus.</p></details></dialog>
+<script src="../xhu-duell.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const fmt=t=>`${t/60|0}:${String(t%60).padStart(2,'0')}`;let msgT;
 function say(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(msgT);msgT=setTimeout(()=>m.classList.remove('on'),2200)}
 const KEY='xhu-roj-v1',SKEY='xhu-roj-stat-v1';let G,stat=load(SKEY)||{};
-const save=()=>G&&store(KEY,G),rec=l=>stat[l]??={p:0,v:0};
+const save=()=>G&&store(G.d?KEY+'-d':KEY,G),rec=l=>stat[l]??={p:0,v:0};
 function menu(h='Nytt spel',p=''){
+  if(p&&G.d){window.Duell?.done();return}
   $('mt').textContent=h;$('mp').textContent=p;$('mp').hidden=!p;
   $('lv').innerHTML=Object.entries(LV).map(([l,v])=>{const s=stat[l];return`<button data-l="${l}" aria-current="${l===G.lv}">${v.n}<small>${v.t}. ${s?.p?`${+s.v} av ${+s.p} vunna${s.v?`, snabbast ${fmt(+s.t)}`:''}`:'Inte spelad än'}</small></button>`}).join('');
   $('close').textContent=G.over?'Visa brädet':'Fortsätt spela';if(!$('menu').open)$('menu').showModal();
 }
-function finish(won){const s=rec(G.lv);let best=false;if(won){s.v++;best=!s.t||G.time<s.t;if(best)s.t=G.time}store(SKEY,stat);save();return best}
+function finish(won){const s=rec(G.lv);let best=false;if(won){s.v++;best=!s.t||G.time<s.t;if(best)s.t=G.time}store(SKEY,stat);save();if(G.d)window.Duell?.log();return best}
 $('lv').onclick=e=>{const b=e.target.closest('button');if(b){$('menu').close();start(b.dataset.l)}};
 $('close').onclick=()=>$('menu').close();$('new').onclick=()=>menu();
-setInterval(()=>{if(G&&G.on&&!G.over&&!document.hidden&&!$('menu').open){G.time++;$('time').textContent=fmt(G.time);if(G.time%5===0)save()}},1000);
+setInterval(()=>{if(G&&G.on&&!G.over&&!document.hidden&&!document.querySelector('dialog[open]')){G.time++;$('time').textContent=fmt(G.time);if(G.time%5===0)save()}},1000);
 addEventListener('pagehide',save);
 // Tillstånd: G.mine[i], G.st[i] = 0 stängd, 1 öppen, 2 flagga
 const LV={l:{n:'Lätt',t:'9 × 9, 10 minor',w:9,h:9,m:10},m:{n:'Medel',t:'16 × 16, 40 minor',w:16,h:16,m:40},s:{n:'Svår',t:'30 × 16, 99 minor',w:30,h:16,m:99}};
@@ -82,8 +84,15 @@ $('flag').innerHTML=FL+'Flagga';
 const valid=g=>g&&LV[g.lv]&&g.st?.length===g.w*g.h&&g.mine?.length===g.st.length;
 const nb=i=>{const x=i%G.w,y=i/G.w|0,o=[];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if((a||b)&&x+b>=0&&x+b<G.w&&y+a>=0&&y+a<G.h)o.push(i+a*G.w+b);return o};
 const num=i=>nb(i).filter(j=>G.mine[j]).length;
-function start(l){const v=LV[l];let w=v.w,h=v.h;if(w!==h&&M.clientHeight>M.clientWidth)[w,h]=[h,w];
-  G={lv:l,w,h,m:v.m,mine:Array(w*h).fill(0),st:Array(w*h).fill(0),time:0,on:false,over:0,hit:-1};open();save()}
+function start(l,s,d){if(!d)store(KEY+'-d',null);const v=LV[l];let w=v.w,h=v.h;if(w!==h&&M.clientHeight>M.clientWidth)[w,h]=[h,w];
+  G={lv:l,w,h,m:v.m,mine:Array(w*h).fill(0),st:Array(w*h).fill(0),time:0,on:false,over:0,hit:-1};if(!d){open();save();return}
+  // Tävling: minor och startruta kommer från fröet, räknade på liggande bräde så att alla får samma fält
+  const R=Duell.rng(s),X=R()*v.w|0,Y=R()*v.h|0,at=i=>w===v.w?i:(i%v.w)*w+(i/v.w|0),fr=G.st.map((_,i)=>i).filter(i=>Math.abs(i%v.w-X)>1||Math.abs((i/v.w|0)-Y)>1);
+  for(let k=0;k<v.m;k++){const j=k+(R()*(fr.length-k)|0);[fr[k],fr[j]]=[fr[j],fr[k]];G.mine[at(fr[k])]=1}
+  G.d=d;G.on=true;rec(l).p++;store(SKEY,stat);open();const c=at(Y*v.w+X);reveal([c]);els[c].scrollIntoView({block:'center',inline:'center'})}
+const DU={id:'roj',name:'Röj',len:3,lv:LV,rule:'Snabbast vinner. Träffar du en mina räknas hur stor del av fältet du hann röja.',start,now:()=>G,leave:()=>{G.d&&store(KEY+'-d',null);G=null},
+  x:()=>[G.over>0?1:0,G.time,G.st.filter((s,i)=>s===1&&!G.mine[i]).length*100/(G.w*G.h-G.m)|0],rank:([w,t,p])=>w?1e8-t:p,text:([w,t,p])=>w?`klart på ${fmt(t)}`:`${p} % röjt`,
+  end(){G.over=-1;save();els.forEach((_,i)=>paint(i))}};
 function open(){kb=-1;size=0;B.innerHTML='<div class="c"></div>'.repeat(G.w*G.h);els=[...B.children];B.style.setProperty('--n',G.w);fit();els.forEach((_,i)=>paint(i));M.scrollTo(0,0);info()}
 const fitSize=()=>Math.floor(Math.min((M.clientWidth-44-G.w*2)/G.w,(M.clientHeight-44-G.h*2)/G.h));
 function fit(){const f=fitSize();B.style.setProperty('--s',(size||Math.max(matchMedia('(pointer:fine)').matches?22:32,Math.min(f,56)))+'px')}
@@ -117,11 +126,11 @@ B.addEventListener('pointerdown',e=>{drop();const i=at(e);if(i<0||G.over)return;
 B.addEventListener('pointermove',e=>{if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>10)drop()});
 B.addEventListener('pointercancel',drop);B.addEventListener('pointerleave',drop);
 B.addEventListener('pointerup',()=>{if(!press)return;const i=press.i;drop();if(flagMode&&G.st[i]!==1)mark(i);else dig(i)});
-addEventListener('keydown',e=>{if($('menu').open||e.ctrlKey||e.metaKey)return;const k=e.key,D={ArrowLeft:-1,ArrowRight:1,ArrowUp:-G.w,ArrowDown:G.w}[k];
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey)return;const k=e.key,D={ArrowLeft:-1,ArrowRight:1,ArrowUp:-G.w,ArrowDown:G.w}[k];
   if(D){e.preventDefault();const o=kb;if(kb<0)kb=0;else{const n=kb+D;if(n>=0&&n<els.length&&!(Math.abs(D)===1&&(n/G.w|0)!==(kb/G.w|0)))kb=n}if(o>=0)els[o].classList.remove('k');els[kb].classList.add('k');els[kb].scrollIntoView({block:'nearest',inline:'nearest'})}
   else if(k==='n')menu();else if(kb>=0&&document.activeElement.tagName!=='BUTTON'){if(k===' '||k==='Enter'){e.preventDefault();dig(kb)}else if(k==='f')mark(kb)}});
 const ro=new ResizeObserver(()=>G&&fit());ro.observe(M);
-let begun=false;function boot(d){if(begun)return;begun=true;const g=valid(d?.g)?d.g:load(KEY);if(valid(g)&&!g.over){G=g;open()}else start(valid(g)?g.lv:'l')}
+let begun=false;function boot(d){if(begun)return;begun=true;const k=load(KEY+'-d'),g=valid(d?.g)?d.g:valid(k)&&!k.over?k:load(KEY);if(valid(g)&&!g.over){G=g;open()}else start(valid(g)?g.lv:'l');window.Duell?.init(DU)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({g:G}));hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script></body></html>
