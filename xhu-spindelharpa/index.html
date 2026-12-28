@@ -54,14 +54,16 @@ main{flex:1;position:relative;overflow:hidden}
 #msg{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:2000;background:var(--ink);color:#000;font-weight:700;padding:10px 16px;border-radius:12px;width:max-content;max-width:calc(100% - 32px);text-align:center;pointer-events:none;opacity:0;transition:opacity .2s}
 #msg.on{opacity:1}
 #win{position:absolute;inset:0;z-index:3000;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center}
-#win[hidden]{display:none}#win h2{margin:0;font-size:36px;line-height:1.05;font-weight:900;color:var(--lime)}#win p{margin:0 0 8px;max-width:210px}
+#win[hidden]{display:none}#win h2{margin:0;font-size:36px;line-height:1.05;font-weight:900;color:var(--lime)}#win p{margin:0 0 8px;max-width:300px}
+#win img{width:min(74vw,48vh,400px);height:auto;animation:lg .7s .75s cubic-bezier(.2,1.5,.4,1) both}#win h2,#win p,#win button{animation:up .35s 1.3s both}
+@keyframes lg{from{opacity:0;transform:scale(.3)}}@keyframes up{from{opacity:0;transform:translateY(12px)}}
 footer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));max-width:720px;width:100%;margin:0 auto}
 footer button{padding:0 4px}
 </style>
 <main><svg id="art" viewBox="-256 -256 512 512" preserveAspectRatio="xMidYMid slice" fill="none" stroke-linecap="round" aria-hidden="true"><circle r="236" stroke="#1a2300" stroke-width="13"/><path d="M-128-88A155 155 0 0 1 128-88M-102 118A155 155 0 0 0 102 118" stroke="#1d1d1d" stroke-width="3"/><path d="M-196-46A205 205 0 0 0-187 80M196-46A205 205 0 0 1 187 80" stroke="#1f2a00" stroke-width="7"/><g stroke="#202020" stroke-width="6"><circle r="42"/><path d="M0-68V-28M0 68V28M-68 0H-28M68 0H28"/></g><circle r="5" fill="#2c3b00"/></svg>
 <div id="board" tabindex="0" role="application" aria-label="Spelbord. Piltangenter väljer kort, Enter flyttar, D delar ut, U ångrar, H ger tips."><button id="stockhit" aria-label="Dela ut tio kort"></button></div>
 <div id="msg" role="status"></div>
-<div id="win" hidden><h2>Du vann!</h2><p id="wintext"></p><button class="main" id="again">Spela igen</button></div></main>
+<div id="win" hidden><img src="../logo-512.png" width="512" height="512" alt="XHU Gaming"><h2>Du vann!</h2><p id="wintext"></p><button class="main" id="again">Spela igen</button></div></main>
 <footer><button id="new">Nytt spel</button><button id="undo">Ångra</button><button id="hint">Tips</button><button id="deal" class="main">Dela ut</button></footer>
 <style>
 dialog{width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px);background:#0e0e0e;color:var(--ink);border:2px solid var(--lime);border-radius:20px;padding:20px;overflow:auto}
@@ -153,9 +155,9 @@ function draw(stag={}){
   $('win').hidden=!G.won;if(G.won)ring();
 }
 function cls(id,up,lock){els[id].className='card'+' s'+deck[id].s+(deck[id].r%2?' fill':'')+(up?'':' down')+(up&&lock?' lock':'')}
-function ring(){ // Vinsten: alla kort bildar loggans ring
-  const {W,H,w,h}=geo,r=Math.min(W-h,H-h)/2-6;
-  els.forEach((e,i)=>{const a=i/104*2*Math.PI;pos[i]={x:0,y:-1,z:i};e.style.zIndex=i;e.style.transitionDelay=i*9+'ms';e.style.transitionDuration='.7s';put(e,W/2+Math.sin(a)*r-w/2,H/2-Math.cos(a)*r-h/2,a*180/Math.PI)});
+function ring(){ // Vinsten: korten samlas i mitten och loggan tar över
+  const {W,H,w,h}=geo;
+  els.forEach((e,i)=>{pos[i]={x:0,y:-1,z:i};e.style.zIndex=i;e.style.transition='transform .55s cubic-bezier(.5,0,.8,.5),opacity .2s .4s';e.style.transitionDelay=i*3+'ms,'+(400+i*3)+'ms';put(e,W/2-w/2,H*.4-h/2);e.style.opacity=0});
   $('wintext').textContent=`${G.score} poäng på ${G.moves} drag och ${fmt(G.time)}.`;
 }
 const fmt=t=>`${t/60|0}:${String(t%60).padStart(2,'0')}`,clock=()=>$('time').textContent=fmt(G.time);
@@ -167,7 +169,7 @@ function commit(before,stag){
   G.cols.forEach(c=>{
     if(c.length>12&&runStart(c)<=c.length-13&&deck[c.at(-1)].r===1){const run=c.splice(-13);G.done.push(run);G.score+=100;got=true;run.forEach((id,i)=>stag[id]=200+(12-i)*35)}
     if(c.length)G.up[c.at(-1)]=1});
-  if(G.done.length===8){G.won=true;const s=stat[G.lv]??={p:1,v:0};s.v++;s.b=Math.max(s.b||0,G.score);s.t=Math.min(s.t||1e9,G.time);store(SKEY,stat);if(G.d){window.Duell?.log();setTimeout(()=>G?.won&&G.d&&window.Duell?.done(),2600)}}
+  if(G.done.length===8){G.won=true;const s=stat[G.lv]??={p:1,v:0};s.v++;s.b=Math.max(s.b||0,G.score);s.t=Math.min(s.t||1e9,G.time);store(SKEY,stat);if(G.d){window.Duell?.log();setTimeout(()=>G?.won&&G.d&&window.Duell?.done(),4200)}}
   save();unhint();draw(stag);
   if(got&&!G.won)say(`Hel följd! ${G.done.length} av 8 klara.`);
   else if(!G.won&&!G.stock.length&&!findMoves().length)say('Inga bra drag kvar. Ångra eller starta ett nytt spel.');
