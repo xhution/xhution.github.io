@@ -57,8 +57,8 @@ body.duell #b{--b:max(280px,min(100vw - 24px,100dvh - 344px))}
 <div id="msg" role="status"></div>
 <dialog id="menu" aria-labelledby="mt"><h2 id="mt">Nytt spel</h2><p id="mp"></p><div class="lv" id="lv"></div><label class="opt"><input type="checkbox" role="switch" id="chk" checked>Visa fel direkt</label><button id="close">Fortsätt spela</button>
 <details><summary>Så spelar du</summary><p>Fyll brädet så att varje rad, kolumn och 3 × 3-ruta innehåller 1 till 9, var siffra en gång. Varje pussel har bara en lösning.</p><p>Tryck på en ruta och sedan på en siffra. Vita siffror är givna, lime är dina egna. Alla likadana siffror lyser upp.</p><p>Med Anteckna skriver du små siffror som minnesstöd. De försvinner av sig själva när du sätter siffran i samma rad, kolumn eller ruta.</p><p>Tips fyller i en ruta och förklarar varför. Stänger du av Visa fel direkt markeras bara siffror som krockar med varandra.</p></details></dialog>
-<script src="../xhu-vinst.js"></script>
-<script src="../xhu-duell.js"></script>
+<script src="../xhu-vinst.js?v=2"></script>
+<script src="../xhu-duell.js?v=2"></script>
 <script>
 {
 const $=i=>document.getElementById(i),load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -73,7 +73,7 @@ function menu(h='Nytt spel',p=''){
   $('lv').innerHTML=Object.entries(LV).map(([l,v])=>{const s=stat[l];return`<button data-l="${l}" aria-current="${l===G.lv}">${v.n}<small>${v.t}. ${s?.p?`${+s.v} av ${+s.p} vunna${s.v?`, snabbast ${fmt(+s.t)}`:''}`:'Inte spelad än'}</small></button>`}).join('');
   $('close').textContent=G.over?'Visa brädet':'Fortsätt spela';if(!$('menu').open)$('menu').showModal();
 }
-function finish(won){const s=rec(G.lv);let best=false;if(won){s.v++;best=!s.t||G.time<s.t;if(best)s.t=G.time}store(SKEY,stat);save();if(G.d)window.Duell?.log();return best}
+function finish(won){const s=rec(G.lv);let best=false;if(won){s.v++;best=!s.t||G.time<s.t;if(best)s.t=G.time}store(SKEY,stat);save();window.Duell?.log();return best}
 $('lv').onclick=e=>{const b=e.target.closest('button');if(b){$('menu').close();start(b.dataset.l)}};
 $('close').onclick=()=>$('menu').close();$('new').onclick=()=>menu();
 setInterval(()=>{if(G&&G.on&&!G.over&&!document.hidden&&!document.querySelector('dialog[open]')){G.time++;$('time').textContent=fmt(G.time);if(G.time%5===0)save()}},1000);
@@ -99,9 +99,9 @@ function make(l){const o={n:0};solve(Array(81).fill(0),1,o);const sol=o.s,p=sol.
   for(const i of mix(I.slice())){if(k<=LV[l].k)break;const v=p[i];p[i]=0;if(LV[l].e?easy(p):solve(p.slice(),2,{n:0})===1)k--;else p[i]=v}return{p,sol}}
 const B=$('b');let els,notes=false;
 const valid=g=>g&&LV[g.lv]&&g.v?.length===81&&g.sol?.length===81&&g.p?.length===81;
-function start(l,s,d){if(!d)store(KEY+'-d',null);rnd=d?Duell.rng(s):Math.random;const{p,sol}=make(l);rnd=Math.random;G={lv:l,p,sol,v:p.slice(),nt:Array(81).fill(0),sel:p.indexOf(0),err:0,time:0,on:false,over:0,h:[],tips:0};if(d){G.d=d;G.on=true;rec(l).p++;store(SKEY,stat)}open();save()}
-const DU={id:'sudoku',name:'Sudoku',len:5,lv:LV,rule:'Snabbast vinner. Varje fel och varje tips lägger till 30 sekunder. Fel visas alltid i tävlingar.',start,now:()=>G,leave:()=>{G.d&&store(KEY+'-d',null);G=null},
-  x:()=>[G.over===1?1:0,G.time,G.err,G.tips,G.v.filter((v,i)=>v&&!G.p[i]&&v===G.sol[i]).length],rank:([w,t,e,h,n])=>w?1e8-t-30*(e+h):n,text:([w,t,e,h,n])=>w?fmt(t+30*(e+h)):`${n} rätta siffror`,
+const RN=s=>window.Duell?Duell.rng(s):Math.random;function start(l,s,d){if(!d)store(KEY+'-d',null);s=s||1+Math.random()*2147483000|0;rnd=RN(s);const{p,sol}=make(l);rnd=Math.random;G={lv:l,s,ee:0,p,sol,v:p.slice(),nt:Array(81).fill(0),sel:p.indexOf(0),err:0,time:0,on:false,over:0,h:[],tips:0};if(d){G.d=d;G.on=true;rec(l).p++;store(SKEY,stat)}open();save()}
+const DU={stat:()=>stat,old:s=>s.v?[1,s.t,0,0,0]:null,id:'sudoku',name:'Sudoku',len:5,lv:LV,rule:'Snabbast vinner. Varje fel och varje tips lägger till 30 sekunder. Fel visas alltid i tävlingar.',start,now:()=>G,leave:()=>{G.d&&store(KEY+'-d',null);G=null},
+  x:()=>[G.over===1?1:0,G.time,Math.max(G.err,G.ee||0),G.tips,G.v.filter((v,i)=>v&&!G.p[i]&&v===G.sol[i]).length],rank:([w,t,e,h,n])=>w?1e8-t-30*(e+h):n,text:([w,t,e,h,n])=>w?fmt(t+30*(e+h)):`${n} rätta siffror`,
   end(){G.over=-1;save();draw()}};
 function open(){B.innerHTML='<div class="c" role="gridcell"></div>'.repeat(81);els=[...B.children];draw()}
 const wrong=i=>G.v[i]&&!G.p[i]&&(($('chk').checked||G.d)&&G.v[i]!==G.sol[i])||G.v[i]&&PE[i].some(j=>G.v[j]===G.v[i]);
@@ -116,7 +116,7 @@ function draw(){
 const push=()=>{G.h.push([G.v.slice(),G.nt.slice()]);if(G.h.length>120)G.h.shift();if(!G.on){G.on=true;rec(G.lv).p++;store(SKEY,stat)}};
 function set(n){const i=G.sel;if(G.over||i<0||G.p[i])return;
   if(notes){if(G.v[i])return;push();G.nt[i]^=1<<n;draw();save();return}
-  push();if(G.v[i]===n)G.v[i]=0;else{G.v[i]=n;G.nt[i]=0;if(($('chk').checked||G.d)&&n!==G.sol[i])G.err++;else PE[i].forEach(j=>G.nt[j]&=~(1<<n))}
+  push();if(G.v[i]===n)G.v[i]=0;else{G.v[i]=n;G.nt[i]=0;if(n!==G.sol[i])G.ee=(G.ee||0)+1;if(($('chk').checked||G.d)&&n!==G.sol[i])G.err++;else PE[i].forEach(j=>G.nt[j]&=~(1<<n))}
   after(i)}
 function after(i){
   draw();

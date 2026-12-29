@@ -63,7 +63,7 @@ footer button{padding:0 4px}
 <main><svg id="art" viewBox="-256 -256 512 512" preserveAspectRatio="xMidYMid slice" fill="none" stroke-linecap="round" aria-hidden="true"><circle r="236" stroke="#1a2300" stroke-width="13"/><path d="M-128-88A155 155 0 0 1 128-88M-102 118A155 155 0 0 0 102 118" stroke="#1d1d1d" stroke-width="3"/><path d="M-196-46A205 205 0 0 0-187 80M196-46A205 205 0 0 1 187 80" stroke="#1f2a00" stroke-width="7"/><g stroke="#202020" stroke-width="6"><circle r="42"/><path d="M0-68V-28M0 68V28M-68 0H-28M68 0H28"/></g><circle r="5" fill="#2c3b00"/></svg>
 <div id="board" tabindex="0" role="application" aria-label="Spelbord. Piltangenter väljer kort, Enter flyttar, D delar ut, U ångrar, H ger tips."><button id="stockhit" aria-label="Dela ut tio kort"></button></div>
 <div id="msg" role="status"></div>
-<div id="win" hidden><img src="../logo-512.png" width="512" height="512" alt="XHU Gaming"><h2>Du vann!</h2><p id="wintext"></p><button class="main" id="again">Spela igen</button></div></main>
+<div id="win" hidden><img src="../logo-512.png" width="512" height="512" alt="XHU Gaming"><h2>Du vann!</h2><p id="wintext"></p><button class="main" id="again">Spela igen</button><button id="chal" hidden>Utmana vänner</button></div></main>
 <footer><button id="new">Nytt spel</button><button id="undo">Ångra</button><button id="hint">Tips</button><button id="deal" class="main">Dela ut</button></footer>
 <style>
 dialog{width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px);background:#0e0e0e;color:var(--ink);border:2px solid var(--lime);border-radius:20px;padding:20px;overflow:auto}
@@ -84,7 +84,7 @@ details{margin-top:14px;border-top:1px solid var(--line)}summary{cursor:pointer;
 <label class="opt"><input type="checkbox" role="switch" id="free" checked>Dela ut även med tomma högar</label>
 <div class="row"><button id="restart">Börja om given</button><button id="close">Fortsätt spela</button></div>
 <details><summary>Så spelar du</summary><p>Bygg följder från kung ner till ess i samma färg. En hel följd plockas bort från bordet, och när alla åtta är borta har du vunnit.</p><p>Tryck på ett kort så flyttas det till bästa platsen, eller dra det dit du vill. Ett kort får ligga på vilket kort som helst som är ett steg högre, men bara följder i samma färg kan flyttas ihop.</p><p>Fyllda och mörka kort turas om i en följd, så ett fyllt kort passar alltid på ett mörkt och tvärtom. Spader är lime, hjärter röda, klöver vita och ruter blå.</p><p>Dela ut lägger ett nytt kort på varje hög. Med ”Dela ut även med tomma högar” på går det alltid. Stäng av det för den klassiska regeln, där alla tio högar måste ha minst ett kort först.</p><p>Du börjar med 500 poäng. Varje drag och ångring kostar 1, varje hel följd ger 100.</p></details></dialog>
-<script src="../xhu-duell.js"></script>
+<script src="../xhu-duell.js?v=2"></script>
 <script>
 {
 const $=i=>document.getElementById(i),board=$('board'),R=['','A','2','3','4','5','6','7','8','9','10','J','Q','K'];
@@ -169,7 +169,7 @@ function commit(before,stag){
   G.cols.forEach(c=>{
     if(c.length>12&&runStart(c)<=c.length-13&&deck[c.at(-1)].r===1){const run=c.splice(-13);G.done.push(run);G.score+=100;got=true;run.forEach((id,i)=>stag[id]=200+(12-i)*35)}
     if(c.length)G.up[c.at(-1)]=1});
-  if(G.done.length===8){G.won=true;const s=stat[G.lv]??={p:1,v:0};s.v++;s.b=Math.max(s.b||0,G.score);s.t=Math.min(s.t||1e9,G.time);store(SKEY,stat);if(G.d){window.Duell?.log();setTimeout(()=>G?.won&&G.d&&window.Duell?.done(),4200)}}
+  if(G.done.length===8){G.won=true;const s=stat[G.lv]??={p:1,v:0};s.v++;s.b=Math.max(s.b||0,G.score);s.t=Math.min(s.t||1e9,G.time);store(SKEY,stat);window.Duell?.log();$('chal').hidden=!window.Duell?.can();if(G.d){setTimeout(()=>G?.won&&G.d&&window.Duell?.done(),4200)}}
   save();unhint();draw(stag);
   if(got&&!G.won)say(`Hel följd! ${G.done.length} av 8 klara.`);
   else if(!G.won&&!G.stock.length&&!findMoves().length)say('Inga bra drag kvar. Ångra eller starta ett nytt spel.');
@@ -244,7 +244,7 @@ addEventListener('keydown',e=>{
   else if((k==='enter'||k===' ')&&cur&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();if(G.cols[cur.c].length){const c=cur.c;tap(c,cur.i);cur={c,i:99}}}
 });
 
-const DU={id:'spindelharpa',name:'Spindelharpa',len:2,lv:LV,rule:'Flest hela följder vinner, sedan högst poäng. Kör du fast kan du lämna in det du har.',start:(l,s,d)=>start(+l,s,d),now:()=>G,leave:()=>{G.d&&store(KEY+'-d',null);G=null},
+const DU={stat:()=>stat,old:s=>s.v?[8,s.b]:null,seed:()=>G.re?0:G.seed,id:'spindelharpa',name:'Spindelharpa',len:2,lv:LV,rule:'Flest hela följder vinner, sedan högst poäng. Kör du fast kan du lämna in det du har.',start:(l,s,d)=>start(+l,s,d),now:()=>G,leave:()=>{G.d&&store(KEY+'-d',null);G=null},
   x:()=>[G.done.length,G.score],rank:([n,p])=>n*1e5+p,text:([n,p])=>`${n} av 8, ${p.toLocaleString('sv')} p`,end(){save()}};
 function start(lv,seed,d){if(!d)store(KEY+'-d',null);G=fresh(lv,seed);if(d)G.d=d;hints=[];cur=null;build();const m=geo;
   els.forEach((e,id)=>{pos[id]={x:colX(9),y:10,z:0};put(e,colX(9),10)});void board.offsetWidth;
@@ -254,9 +254,9 @@ function menu(){
   $('close').hidden=G.won;$('restart').hidden=!!G.d;$('menu').showModal();
 }
 $('lv').onclick=e=>{const b=e.target.closest('button');if(b){$('menu').close();start(+b.dataset.l)}};
-$('restart').onclick=()=>{$('menu').close();start(G.lv,G.seed)};$('close').onclick=()=>$('menu').close();
+$('restart').onclick=()=>{$('menu').close();start(G.lv,G.seed);G.re=1;save()};$('close').onclick=()=>$('menu').close();
 $('free').checked=load(FKEY)!==false;$('free').onchange=e=>store(FKEY,e.target.checked);
-$('new').onclick=menu;$('again').onclick=menu;$('undo').onclick=undo;$('hint').onclick=hint;$('deal').onclick=$('stockhit').onclick=dealRow;
+$('chal').onclick=()=>window.Duell?.challenge();$('new').onclick=menu;$('again').onclick=menu;$('undo').onclick=undo;$('hint').onclick=hint;$('deal').onclick=$('stockhit').onclick=dealRow;
 setInterval(()=>{if(G&&G.moves&&!G.won&&!document.hidden&&!document.querySelector('dialog[open]')){G.time++;clock();if(G.time%5===0)save()}},1000);
 addEventListener('pagehide',()=>G&&save());
 

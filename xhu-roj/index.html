@@ -56,8 +56,8 @@ footer>button{font-size:24px;width:52px;height:54px;padding:0;flex:none}
 <div id="msg" role="status"></div>
 <dialog id="menu" aria-labelledby="mt"><h2 id="mt">Nytt spel</h2><p id="mp"></p><div class="lv" id="lv"></div><button id="close">Fortsätt spela</button>
 <details><summary>Så spelar du</summary><p>Öppna alla rutor som inte har en mina. Siffran visar hur många minor som finns i rutorna runt omkring.</p><p>Tryck för att öppna. Håll inne, högerklicka eller välj Flagga för att markera en mina. Första rutan är alltid säker.</p><p>Tryck på en siffra som redan har rätt antal flaggor runt sig, så öppnas resten av grannarna. Men sitter en flagga fel smäller det.</p><p>På stora bräden kan du dra för att flytta dig och zooma med plus och minus.</p></details></dialog>
-<script src="../xhu-vinst.js"></script>
-<script src="../xhu-duell.js"></script>
+<script src="../xhu-vinst.js?v=2"></script>
+<script src="../xhu-duell.js?v=2"></script>
 <script>
 {
 const $=i=>document.getElementById(i),load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -72,7 +72,7 @@ function menu(h='Nytt spel',p=''){
   $('lv').innerHTML=Object.entries(LV).map(([l,v])=>{const s=stat[l];return`<button data-l="${l}" aria-current="${l===G.lv}">${v.n}<small>${v.t}. ${s?.p?`${+s.v} av ${+s.p} vunna${s.v?`, snabbast ${fmt(+s.t)}`:''}`:'Inte spelad än'}</small></button>`}).join('');
   $('close').textContent=G.over?'Visa brädet':'Fortsätt spela';if(!$('menu').open)$('menu').showModal();
 }
-function finish(won){const s=rec(G.lv);let best=false;if(won){s.v++;best=!s.t||G.time<s.t;if(best)s.t=G.time}store(SKEY,stat);save();if(G.d)window.Duell?.log();return best}
+function finish(won){const s=rec(G.lv);let best=false;if(won){s.v++;best=!s.t||G.time<s.t;if(best)s.t=G.time}store(SKEY,stat);save();window.Duell?.log();return best}
 $('lv').onclick=e=>{const b=e.target.closest('button');if(b){$('menu').close();start(b.dataset.l)}};
 $('close').onclick=()=>$('menu').close();$('new').onclick=()=>menu();
 setInterval(()=>{if(G&&G.on&&!G.over&&!document.hidden&&!document.querySelector('dialog[open]')){G.time++;$('time').textContent=fmt(G.time);if(G.time%5===0)save()}},1000);
@@ -86,13 +86,14 @@ $('flag').innerHTML=FL+'Flagga';
 const valid=g=>g&&LV[g.lv]&&g.st?.length===g.w*g.h&&g.mine?.length===g.st.length;
 const nb=i=>{const x=i%G.w,y=i/G.w|0,o=[];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if((a||b)&&x+b>=0&&x+b<G.w&&y+a>=0&&y+a<G.h)o.push(i+a*G.w+b);return o};
 const num=i=>nb(i).filter(j=>G.mine[j]).length;
+function field(s){const v=LV[G.lv],w=G.w,R=Duell.rng(s),X=R()*v.w|0,Y=R()*v.h|0,at=i=>w===v.w?i:(i%v.w)*w+(i/v.w|0),fr=G.st.map((_,i)=>i).filter(i=>Math.abs(i%v.w-X)>1||Math.abs((i/v.w|0)-Y)>1);
+  for(let k=0;k<v.m;k++){const j=k+(R()*(fr.length-k)|0);[fr[k],fr[j]]=[fr[j],fr[k]];G.mine[at(fr[k])]=1}return at(Y*v.w+X)}
 function start(l,s,d){if(!d)store(KEY+'-d',null);const v=LV[l];let w=v.w,h=v.h;if(w!==h&&M.clientHeight>M.clientWidth)[w,h]=[h,w];
   G={lv:l,w,h,m:v.m,mine:Array(w*h).fill(0),st:Array(w*h).fill(0),time:0,on:false,over:0,hit:-1};if(!d){open();save();return}
   // Tävling: minor och startruta kommer från fröet, räknade på liggande bräde så att alla får samma fält
-  const R=Duell.rng(s),X=R()*v.w|0,Y=R()*v.h|0,at=i=>w===v.w?i:(i%v.w)*w+(i/v.w|0),fr=G.st.map((_,i)=>i).filter(i=>Math.abs(i%v.w-X)>1||Math.abs((i/v.w|0)-Y)>1);
-  for(let k=0;k<v.m;k++){const j=k+(R()*(fr.length-k)|0);[fr[k],fr[j]]=[fr[j],fr[k]];G.mine[at(fr[k])]=1}
-  G.d=d;G.on=true;rec(l).p++;store(SKEY,stat);open();const c=at(Y*v.w+X);reveal([c]);els[c].scrollIntoView({block:'center',inline:'center'})}
-const DU={id:'roj',name:'Röj',len:3,lv:LV,rule:'Snabbast vinner. Träffar du en mina räknas hur stor del av fältet du hann röja.',start,now:()=>G,leave:()=>{G.d&&store(KEY+'-d',null);G=null},
+  const c=field(s);
+  G.d=d;G.on=true;rec(l).p++;store(SKEY,stat);open();reveal([c]);els[c].scrollIntoView({block:'center',inline:'center'})}
+const DU={stat:()=>stat,old:s=>s.v?[1,s.t,100]:null,id:'roj',name:'Röj',len:3,lv:LV,rule:'Snabbast vinner. Träffar du en mina räknas hur stor del av fältet du hann röja.',start,now:()=>G,leave:()=>{G.d&&store(KEY+'-d',null);G=null},
   x:()=>[G.over>0?1:0,G.time,G.st.filter((s,i)=>s===1&&!G.mine[i]).length*100/(G.w*G.h-G.m)|0],rank:([w,t,p])=>w?1e8-t:p,text:([w,t,p])=>w?`klart på ${fmt(t)}`:`${p} % röjt`,
   end(){G.over=-1;save();els.forEach((_,i)=>paint(i))}};
 function open(){kb=-1;size=0;B.innerHTML='<div class="c"></div>'.repeat(G.w*G.h);els=[...B.children];B.style.setProperty('--n',G.w);fit();els.forEach((_,i)=>paint(i));M.scrollTo(0,0);info()}
@@ -104,7 +105,10 @@ function paint(i,d=0){const e=els[i],s=G.st[i];let c='c',h='';
   if(s===1){const n=num(i);c+=' o n'+n;h=n||''}else if(s===2){c+=' f';h=FL}
   if(G.over){if(i===G.hit){c='c x';h=MI}else if(G.over<0&&G.mine[i]&&s!==2){c='c m';h=MI}else if(G.over<0&&s===2&&!G.mine[i]){c='c w';h=FL}}
   e.className=c+(i===kb?' k':'');e.innerHTML=h;e.style.animationDelay=d+'ms'}
-function lay(i){const bad=new Set([i,...nb(i)]),free=G.st.map((_,j)=>j).filter(j=>!bad.has(j));
+function lay(i){
+  // Letar upp ett frö som börjar i den tryckta rutan, så att brädet kan skickas som utmaning
+  if(window.Duell){const v=LV[G.lv],l=G.w===v.w,X=l?i%G.w:i/G.w|0,Y=l?i/G.w|0:i%G.w;for(let t=0;t<2e5;t++){const s=1+Math.random()*2147483000|0,R=Duell.rng(s);if((R()*v.w|0)===X&&(R()*v.h|0)===Y){G.s=s;field(s);return}}}
+  const bad=new Set([i,...nb(i)]),free=G.st.map((_,j)=>j).filter(j=>!bad.has(j));
   for(let k=0;k<G.m;k++){const r=k+(Math.random()*(free.length-k)|0);[free[k],free[r]]=[free[r],free[k]];G.mine[free[k]]=1}}
 function dig(i){
   if(G.over||G.st[i]===2)return;
