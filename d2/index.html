@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://www.bungie.net data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://www.bungie.net https://stats.bungie.net https://raw.githubusercontent.com; script-src 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XHU D2 Overlay</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="web.css"><link rel="icon" href="icon.png">
+</head>
+<body>
+<div id="backdrop"></div>
+<main id="panel">
+  <header>
+    <img src="icon.png" class="logo" alt="">
+    <div class="brand"><b>XHU</b> D2 OVERLAY <span id="ver" class="ver"></span></div>
+    <nav>
+      <button data-group="nu" class="active">Nu</button>
+      <button data-group="items">Föremål</button>
+      <button data-group="week">Veckan</button>
+      <button data-group="team">Laget</button>
+      <button data-group="stats">Stats</button>
+      <button data-group="settings" title="Inställningar" class="gear" aria-label="Inställningar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </nav>
+    <div class="hint" title="Dra i listen för att flytta · dubbelklicka för att centrera"><kbd id="hk">Ctrl+Shift+D</kbd> eller <kbd>Esc</kbd> stänger · <kbd>Ctrl+Shift+Space</kbd> kommandon</div>
+    <button id="phonebtn" title="Mobilen som andra skärm – visa QR-koden" aria-label="Mobilen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></button>
+    <button id="pin" title="Fäst som fönster – ingen grå bakgrund, ligger kvar när du klickar på annat" aria-label="Fäst som fönster"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.8a2 2 0 0 1-1.1 1.8l-1.8.9A2 2 0 0 0 5 15.2V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.8a2 2 0 0 0-1.1-1.7l-1.8-.9a2 2 0 0 1-1.1-1.8V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg></button>
+    <button id="close" title="Stäng">✕</button>
+  </header>
+  <div id="subnav"></div>
+
+  <section id="tab-home" class="tab active">
+    <div id="live" class="card live hidden"></div>
+    <div id="suggest" class="card hidden" style="margin-bottom:14px"><h2>Vad ska jag spela ikväll?</h2><div id="sg-list" class="muted small"></div></div>
+    <div id="session" class="card hidden" style="margin-bottom:14px"></div>
+    <div id="latest"></div>
+  </section>
+
+  <section id="tab-dim" class="tab">
+    <div id="dimwrap"><div class="empty">DIM laddas …</div></div>
+  </section>
+
+  <section id="tab-stats" class="tab">
+    <div class="split">
+      <aside id="actlist"><div class="empty">Inga aktiviteter än.</div></aside>
+      <div id="reportview"><div class="empty">Välj en aktivitet.</div></div>
+    </div>
+  </section>
+
+  <section id="tab-builds" class="tab">
+    <div class="topbar" id="b-login"></div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Bästa armor av det du äger</h2>
+        <label>Exotic <select id="b-exotic"></select></label>
+        <div id="b-stats" class="statrows"></div>
+        <div class="actions"><button id="b-run" class="primary">Hitta bästa build</button><span class="muted small" id="b-runmsg"></span></div>
+      </div>
+      <div class="card">
+        <h2>Hämta en build</h2>
+        <p class="muted small">Klistra in en DIM-länk (dim.gg/… eller app.destinyitemmanager.com/…). Du kan också trycka <b>Kopiera build</b> på en spelare i en aktivitetsrapport.</p>
+        <textarea id="b-link" rows="3" placeholder="https://dim.gg/…"></textarea>
+        <div class="actions"><button id="b-import" class="primary">Hämta build</button></div>
+        <h2 style="margin-top:18px">Lås och lås upp</h2>
+        <input id="b-search" placeholder="Sök ett vapen eller en armor, t.ex. Fatebringer" autocomplete="off">
+        <div id="b-found" class="muted small"></div>
+        <h2 style="margin-top:18px">Skräplista</h2>
+        <div id="b-junk" class="muted small">Inget på skräplistan.</div>
+        <h2 style="margin-top:18px">Sparade builds</h2>
+        <div id="b-saved" class="muted small">Inga sparade builds än.</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="actions" style="margin:0 0 10px"><h2 style="margin:0">Loadouts i spelet</h2><span class="muted small" id="lo-char"></span></div>
+      <p class="muted small" style="margin-top:0">Samma loadouts som i spelets karaktärsmeny. <b>Spara nuvarande</b> tar det du har på dig nu – vapen, armor, subclass och mods.</p>
+      <div id="lo-list" class="lolist muted small">Logga in med Bungie för att se dina loadouts.</div>
+    </div>
+    <div class="card" style="margin-top:14px"><h2>Fråga xhu AI</h2>
+      <p class="muted small" style="margin-top:0">Din lokala AI (Ollama) svarar utifrån vad du äger och vad du spelar just nu. Inget skickas till internet.</p>
+      <div class="actions" style="margin:0"><input id="ai-q" placeholder="t.ex. Vilken build ska jag köra på Salvation's Edge?" autocomplete="off" style="flex:1"><button class="primary" id="ai-go">Fråga</button></div>
+      <div id="ai-a" class="ai-a"></div></div>
+    <div id="b-results"></div>
+  </section>
+
+  <section id="tab-week" class="tab">
+    <div class="actions" style="margin:0 0 12px"><span class="muted small" id="w-reset"></span><button class="ghost small" id="w-reload" style="margin-left:auto">Uppdatera</button></div>
+    <div class="grid2">
+      <div class="card"><h2>Den här veckan</h2><div id="w-ms" class="muted small">Hämtar …</div></div>
+      <div class="card"><h2>Xûr</h2><div id="w-xur" class="muted small">Logga in med Bungie under Builds för att se Xûr.</div></div>
+      <div class="card"><h2>Raids och dungeons du klarat i veckan</h2><div id="w-clears" class="muted small">Logga in med Bungie under Builds.</div></div>
+      <div class="card"><h2>Postmaster</h2><div id="w-pm" class="muted small">Logga in med Bungie under Builds.</div><h2 style="margin-top:18px">Material</h2><div id="w-mats" class="mats-grid muted small"></div></div>
+      <div class="card" style="grid-column:1/-1"><div class="actions" style="margin:0 0 10px"><h2 style="margin:0">Fäst mål i minirutan</h2><span class="muted small">Upp till 5 bounties eller quests visas i miniläget medan du spelar.</span></div><div id="w-pins" class="muted small">Logga in med Bungie under Builds.</div></div>
+    </div>
+  </section>
+
+  <section id="tab-raid" class="tab">
+    <div class="grid2">
+      <div class="card"><div class="actions" style="margin:0 0 10px"><h2 style="margin:0">Ditt fireteam</h2><button class="ghost small" id="f-reload" style="margin-left:auto">Uppdatera</button></div>
+        <div id="f-list" class="muted small">Logga in med Bungie under Builds.</div></div>
+      <div class="card"><h2>Fusklappar</h2>
+        <p class="muted small" style="margin-top:0">Fusklappen visas av sig själv till höger på skärmen när du går in i en raid eller dungeon. Klicken går igenom den. Bläddra med <kbd id="r-keys">Ctrl+Shift+← / →</kbd>. Texterna är korta utkast – <b>rätta och fyll på</b> med lagets egna callouts, så sparas dina versioner.</p>
+        <div class="actions" style="margin:0"><label style="flex:1;margin:0">Raid eller dungeon <select id="r-raid"></select></label><button class="ghost small" id="r-new" style="align-self:flex-end">+ Egen fusklapp</button></div>
+        <div class="actions" style="margin:8px 0 0"><button class="ghost small" id="r-share">Dela med laget</button><button class="ghost small" id="r-import">Importera kod</button><button class="ghost small" id="r-expfile">Dela med bilder (fil)</button><button class="ghost small" id="r-impfile">Importera fil</button></div>
+        <p class="muted small" style="margin:6px 0 0">📷 I spelet: <kbd>Ctrl+Shift+I</kbd> sparar en skärmbild på den encounter fusklappen visar. Klicka sedan på bilden här för att sätta ut callouts.</p>
+        <div id="r-encs"></div></div>
+    </div>
+  </section>
+
+  <section id="tab-links" class="tab">
+    <div class="card"><h2>Dina sidor</h2><p class="muted small" style="margin-top:0">Öppnas i ett eget fönster ovanpå spelet, så du slipper Alt+Tab. Inloggningar sparas. Du hittar dem också i kommandoraden – skriv t.ex. "masterworked".</p>
+      <div id="links" class="links"></div></div>
+  </section>
+
+  <section id="tab-hunt" class="tab">
+    <div class="grid2">
+      <div class="card"><h2>Jakt på god rolls</h2>
+        <p class="muted small" style="margin-top:0">Välj vapnet och perkarna du jagar. Overlayn räknar dina drops och aktiviteter och larmar och låser vapnet när rätt roll kommer.</p>
+        <label>Vapen <input id="h-w" placeholder="t.ex. Fatebringer" autocomplete="off"></label><div id="h-wl" class="sugg"></div>
+        <label>Perkar (alla måste finnas) <input id="h-p" placeholder="t.ex. Explosive Payload, Firefly" autocomplete="off"></label><div id="h-pl" class="sugg"></div>
+        <div class="actions"><button class="primary" id="h-add">Starta jakten</button></div>
+        <div id="h-list"></div></div>
+      <div class="card"><div class="actions" style="margin:0 0 10px"><h2 style="margin:0">Städa vaulten</h2><button class="ghost small" id="v-run" style="margin-left:auto">Leta igen</button></div>
+        <p class="muted small" style="margin-top:0">Förslag på saker du kan radera: dubbletter, skräp-rolls och armor med låga stats. Låsta, utrustade och exotics föreslås aldrig.</p>
+        <div id="v-list" class="muted small">Logga in med Bungie under Builds.</div></div>
+      <div class="card" style="grid-column:1/-1"><div class="actions" style="margin:0 0 10px"><h2 style="margin:0">Uppgraderingsplan</h2><button class="ghost small" id="u-run" style="margin-left:auto">Uppdatera</button></div>
+        <p class="muted small" style="margin-top:0">Det du använder mest och som inte är masterworkat än – där gör materialen mest nytta.</p>
+        <div id="u-list" class="muted small">Logga in med Bungie under Builds.</div></div>
+    </div>
+  </section>
+
+  <section id="tab-coll" class="tab">
+    <div class="grid2">
+      <div class="card"><h2>Patterns</h2><div class="actions" style="margin:0 0 8px"><input id="c-q" placeholder="Sök vapen …" autocomplete="off"><label class="row" style="margin:0"><input type="checkbox" id="c-done"> Visa klara</label></div>
+        <div id="c-red" class="muted small"></div><div id="c-pat" class="muted small">Logga in med Bungie under Builds.</div></div>
+      <div class="card"><h2>Catalysts</h2><p class="muted small" style="margin-top:0">Klicka på en catalyst för att fästa den i minirutan.</p><div id="c-cat" class="muted small">Logga in med Bungie under Builds.</div></div>
+    </div>
+  </section>
+
+  <section id="tab-clan" class="tab">
+    <div class="card"><div class="actions" style="margin:0 0 10px"><h2 style="margin:0" id="k-name">Klanen</h2><span class="muted small" id="k-count"></span><button class="ghost small" id="k-run" style="margin-left:auto">Uppdatera</button></div>
+      <div id="k-list" class="muted small">Logga in med Bungie under Builds.</div></div>
+  </section>
+
+  <section id="tab-pvp" class="tab">
+    <div class="grid2">
+      <div class="card"><h2>Trials den här veckan</h2><div id="t-card" class="muted small">Logga in med Bungie under Builds.</div></div>
+      <div class="card"><h2>Dina mest använda vapen</h2><div id="t-weap" class="muted small"></div></div>
+    </div>
+    <p class="muted small">Motståndarnas stats: öppna en Crucible- eller Trials-match under <b>Aktiviteter</b> och tryck <b>Visa allas PvP-stats</b>.</p>
+  </section>
+
+  <section id="tab-damage" class="tab">
+    <div class="card dmgtop">
+      <div><h2>Boss-damage <span class="beta">EXPERIMENTELL</span></h2>
+        <p class="muted small">Läser av damage-siffrorna som syns på skärmen och summerar dem per boss-fas. Spelet påverkas inte – det är som att spela in skärmen. Siffror som flyger ihop kan missas, så se resultatet som ungefärligt.</p></div>
+      <button id="d-toggle" class="primary big">Starta mätning</button>
+    </div>
+    <div class="compare" id="d-live"></div>
+    <div class="actions" style="margin:6px 0 12px"><h2 style="margin:0">Tidigare faser</h2><button id="d-clear" class="ghost">Rensa</button></div>
+    <div id="d-phases" class="muted">Inga mätningar än.</div>
+  </section>
+
+  <section id="tab-settings" class="tab">
+    <div class="settings">
+      <div class="card">
+        <h2>Ditt konto</h2>
+        <label>Bungie-namn <input id="s-name" placeholder="Joachim#1234" autocomplete="off"></label>
+        <label>Bungie API-nyckel <input id="s-key" type="password" placeholder="klistra in nyckeln" autocomplete="off"></label>
+        <p class="muted" id="keystate"></p>
+        <details>
+          <summary>Så skaffar du en API-nyckel (gratis, 2 minuter)</summary>
+          <ol>
+            <li>Öppna <a href="#" data-ext="https://www.bungie.net/en/Application">bungie.net/en/Application</a> och logga in.</li>
+            <li>Klicka <b>Create New App</b>. Namn: <i>XHU D2 Overlay</i>. Website: valfri, t.ex. din GitHub.</li>
+            <li><b>OAuth Client Type:</b> <i>Not Applicable</i>. Lämna <b>Origin Header</b> tomt.</li>
+            <li>Godkänn villkoren och klicka <b>Create New App</b>.</li>
+            <li>Kopiera <b>API Key</b> och klistra in den här ovanför.</li>
+          </ol>
+          <p class="muted">Nyckeln sparas krypterad på din dator och skickas bara till Bungie.</p>
+        </details>
+        <p class="muted">Din aktivitetshistorik måste vara synlig: bungie.net → Inställningar → Sekretess → <i>Visa min Destiny-aktivitet</i>.</p>
+      </div>
+      <div class="card">
+        <h2>Overlay</h2>
+        <label>Snabbtangent – overlay <input id="s-hotkey" class="hotkey" readonly></label>
+        <label>Snabbtangent – direkt till DIM <input id="s-dimhotkey" class="hotkey" readonly></label>
+        <label>Genomskinlighet <input id="s-opacity" type="range" min="0.6" max="1" step="0.02"></label>
+        <label class="row"><input id="s-notify" type="checkbox"> Notis när en aktivitet är klar</label>
+        <label class="row"><input id="s-auto" type="checkbox"> Visa rapporten direkt när en aktivitet är klar</label>
+        <label class="row"><input id="s-start" type="checkbox"> Starta med Windows</label>
+        <p class="muted">Kör Destiny 2 i <b>Borderless fullscreen</b> (Inställningar → Video → Fönsterläge), annars kan overlayn inte ligga ovanpå spelet.</p>
+      </div>
+      <div class="card">
+        <h2>Bungie-inloggning (för builds)</h2>
+        <p class="muted small">För att läsa ditt inventory och sätta på builds behöver appen logga in med Bungie. Ändra din app på <a href="#" data-ext="https://www.bungie.net/en/Application">bungie.net/en/Application</a>:</p>
+        <ol class="muted small">
+          <li><b>OAuth Client Type:</b> <i>Confidential</i> (rekommenderas – du slipper logga in igen varje timme) eller <i>Public</i>.</li>
+          <li><b>Redirect URL:</b> <code id="s-redirect"></code></li>
+          <li><b>Scope:</b> kryssa i <i>Read your Destiny 2 information</i> och <i>Move or equip Destiny gear</i>.</li>
+          <li>Spara och kopiera <b>OAuth client_id</b> (och <b>OAuth client_secret</b> om du valde Confidential) hit.</li>
+        </ol>
+        <label>OAuth client_id <input id="s-cid" placeholder="t.ex. 51234" autocomplete="off"></label>
+        <label>OAuth client_secret (bara Confidential) <input id="s-secret" type="password" autocomplete="off"></label>
+      </div>
+      <div class="card">
+        <h2>Nya föremål</h2>
+        <p class="muted small">När du får ett nytt vapen eller armor visas en liten ruta nere till höger med stats, perkar och om det är en god roll (samma lista som DIM använder). Kräver Bungie-inloggning.</p>
+        <label class="row"><input id="s-drops" type="checkbox"> Visa en ruta när jag får något nytt</label>
+        <label class="row"><input id="s-autolock" type="checkbox"> Lås god rolls automatiskt</label>
+        <label>Visa för <select id="s-droptier"><option value="5">Legendary och Exotic</option><option value="6">Bara Exotic</option><option value="4">Rare och bättre</option></select></label>
+        <label>Rutan stängs efter <select id="s-dropsec"><option>8</option><option>14</option><option>20</option><option>30</option></select> sekunder</label>
+        <div class="actions"><button class="ghost small" id="s-droptest">Visa ett exempel</button></div>
+        <p class="muted small"><b>Behåll</b> låser föremålet så att du inte raderar det av misstag. <b>Släng</b> lägger det på skräplistan under Builds – Bungie tillåter inga appar att radera saker, så du raderar dem sedan i spelet.</p>
+      </div>
+      <div class="card">
+        <h2>Stör inte när jag spelar</h2>
+        <label class="row"><input id="s-quietpvp" type="checkbox"> Ingenting alls på skärmen i PvP och Trials</label>
+        <label class="row"><input id="s-hold" type="checkbox"> Drops väntar tills aktiviteten är klar – sedan kommer en sammanfattning</label>
+        <p class="muted small">Exotics och god roll-träffar i jakten syns ändå som en liten rad i minirutan.</p>
+        <label>Fusklappen tonas bort efter <select id="s-cheatfade"><option value="0">Aldrig</option><option value="8">8 sekunder</option><option value="15">15 sekunder</option><option value="30">30 sekunder</option></select></label>
+        <label>Kommandoraden <input id="s-palette" class="hotkey" readonly></label>
+        <p class="muted small">Ett kommando för allt: skriv "raid" för en loadout, "post" för Postmastern, "fusk" för fusklappen, "veckan" för en flik, eller ett vapennamn.</p>
+      </div>
+      <div class="card">
+        <h2>Skärm</h2>
+        <label>Overlayn öppnas på <select id="s-display"><option value="">Skärmen där muspekaren är</option></select></label>
+        <label class="row"><input id="s-popscreen" type="checkbox"> Visa även minirutan, fusklappen och nya föremål på den skärmen</label>
+        <p class="muted small">Snabbast: dra overlayn i den översta listen över till den andra skärmen och släpp. Spelar du i helskärm kan du behöva <b>Windowed Fullscreen</b> (helskärm i fönster) i Destiny 2 för att kunna växla mellan skärmarna utan att spelet minimeras.</p>
+      </div>
+      <div class="card">
+        <h2>Miniläge och utseende</h2>
+        <label class="row"><input id="s-mini" type="checkbox"> Visa en liten ruta i spelet när overlayn är stängd</label>
+        <label>Snabbtangent – miniläge av/på <input id="s-minihotkey" class="hotkey" readonly></label>
+        <label>Var rutan ligger <select id="s-minipos"><option value="top-left">Uppe till vänster</option><option value="top-right">Uppe till höger</option><option value="bottom-left">Nere till vänster</option><option value="bottom-right">Nere till höger</option></select></label>
+        <p class="muted small">Musklick går rakt igenom rutan, så den stör aldrig spelet. Den visar aktivitet, tid, boss-damage och varnar för Postmastern.</p>
+        <label class="row"><input id="s-subcol" type="checkbox"> Byt xhu-limen mot färgen på din subclass (Solar orange, Void lila, Arc blå …)</label>
+        <label>Varna när Postmastern har <select id="s-pmwarn"><option value="0">Varna inte</option><option>15</option><option>18</option><option>20</option></select> av 21 saker</label>
+      </div>
+      <div class="card">
+        <h2>Snabbkommandon i spelet</h2>
+        <label>Snabbsök – flytta och sätt på föremål <input id="s-searchhotkey" class="hotkey" readonly></label>
+        <label>Töm Postmastern <input id="s-pmhotkey" class="hotkey" readonly></label>
+        <p class="muted small">Nya föremål – fungerar bara medan rutan med föremålet syns, och står även på knapparna i rutan:</p>
+        <label>Behåll (lås) / lås upp <input id="s-dkeep" class="hotkey" readonly></label>
+        <label>Släng <input id="s-djunk" class="hotkey" readonly></label>
+        <label>Utrusta <input id="s-dequip" class="hotkey" readonly></label>
+        <label>Nästa / stäng <input id="s-dnext" class="hotkey" readonly></label>
+        <label class="row"><input id="s-lohot" type="checkbox"> Ctrl+Alt+1 … 0 byter till loadout 1 … 10</label>
+        <label>Fusklapp visa/dölj <input id="s-cheathotkey" class="hotkey" readonly></label>
+        <label>Fusklapp nästa <input id="s-cheatnext" class="hotkey" readonly></label>
+        <label>Fusklapp föregående <input id="s-cheatprev" class="hotkey" readonly></label>
+        <label class="row"><input id="s-cheatauto" type="checkbox"> Visa fusklappen automatiskt när jag går in i en raid eller dungeon</label>
+        <label class="row"><input id="s-minimats" type="checkbox"> Visa material i minirutan</label>
+        <p class="muted small">Byten av utrustning fungerar där spelet tillåter det – mitt i en strid säger Bungie nej, och då får du ett meddelande.</p>
+      </div>
+      <div class="card">
+        <h2>Mobilen som andra skärm</h2>
+        <label class="row"><input id="s-phone" type="checkbox"> Visa overlayn på mobilen (samma Wi-Fi)</label>
+        <p class="muted small">Skanna QR-koden med iPhonens kamera. Lägg sidan på hemskärmen (Dela → Lägg till på hemskärmen), så blir den som en app. Första gången frågar Windows om brandväggen – välj <b>Privata nätverk</b>.</p>
+        <div id="s-phoneinfo" class="muted small"></div>
+        <h2 style="margin-top:18px">Streamer-läge (OBS)</h2>
+        <label class="row"><input id="s-stream" type="checkbox"> Visa aktivitet, damage och kvällen i OBS</label>
+        <div id="s-streaminfo" class="muted small"></div>
+        <div class="actions"><button class="ghost small" id="s-newtoken">Ny hemlig nyckel</button><span class="muted small">Gamla QR-koder och länkar slutar fungera.</span></div>
+      </div>
+      <div class="card">
+        <h2>Discord-status</h2>
+        <label class="row"><input id="s-discord" type="checkbox"> Visa vad jag spelar i Discord</label>
+        <label>Discord Application ID <input id="s-dcid" placeholder="t.ex. 1234567890123456789" autocomplete="off"></label>
+        <details><summary>Så skaffar du ett Application ID (gratis, 1 minut)</summary><ol class="muted small">
+          <li>Öppna <a href="#" data-ext="https://discord.com/developers/applications">discord.com/developers/applications</a> och logga in.</li>
+          <li><b>New Application</b> → döp den till <i>XHU D2</i> (namnet syns i Discord).</li>
+          <li>Under <b>Rich Presence → Art Assets</b>: ladda upp xhu-loggan med namnet <code>xhu</code>.</li>
+          <li>Kopiera <b>Application ID</b> på General Information hit. Det är inte hemligt.</li></ol></details>
+        <p class="muted small">Discord-appen måste vara igång på datorn. Kompisarna ser t.ex. "Vault of Glass · Oracles (3/7) · 34 min".</p>
+      </div>
+      <div class="card">
+        <h2>xhu AI</h2>
+        <label>Adress till Ollama <input id="s-aiurl" placeholder="http://127.0.0.1:11434" autocomplete="off"></label>
+        <label>Modell <select id="s-aimodel"><option value="">Första som finns</option></select></label>
+        <div class="actions"><button class="ghost small" id="s-aitest">Hämta modeller</button><span class="muted small" id="s-aimsg"></span></div>
+      </div>
+      <div class="card">
+        <h2>Säkerhetskopia</h2>
+        <p class="muted small" id="s-ver"></p>
+        <label class="row"><input id="s-backup" type="checkbox"> Spara en säkerhetskopia varje vecka (Dokument → XHU D2 Overlay)</label>
+        <p class="muted small">Builds, jakter, fusklappar, skräplista, damage, spelkvällar och inställningar. Nycklar och inloggning sparas inte.</p>
+        <div class="actions"><button class="ghost small" id="s-bnow">Spara nu</button><button class="ghost small" id="s-brest">Återställ …</button><span class="muted small" id="s-bmsg"></span></div>
+      </div>
+      <div class="card">
+        <h2>Boss-damage</h2>
+        <label>Snabbtangent – starta/stoppa mätning <input id="s-dmghotkey" class="hotkey" readonly></label>
+        <label class="row"><input id="s-dmghud" type="checkbox"> Visa en liten damage-ruta ovanpå spelet</label>
+        <label class="row"><input id="s-dmgauto" type="checkbox"> Starta mätningen automatiskt när Destiny 2 körs</label>
+        <label>Skärmen där du spelar <select id="s-dmgdisplay"><option value="">Huvudskärmen</option></select></label>
+        <label>Vad som räknas
+          <select id="s-dmgmode"><option value="boss">Bara bossen – när bossens livmätare går ner (rekommenderas)</option><option value="all">Allt du skadar</option></select></label>
+        <p class="muted small">Bara bossen: mätningen börjar själv när bossens gula livmätare längst ner börjar gå ner, och träffar på småfiender räknas inte.</p>
+        <label>Var på skärmen siffrorna letas
+          <select id="s-dmgregion"><option value="center">Mitten (rekommenderas)</option><option value="boss">Smal mitt (bara bossen)</option><option value="wide">Nästan hela skärmen</option></select></label>
+        <label>Bilder per sekund <select id="s-dmgfps"><option>4</option><option>6</option><option>8</option><option>10</option><option>12</option></select></label>
+        <p class="muted small">Fler bilder per sekund missar färre siffror men tar mer av processorn.</p>
+      </div>
+      <div class="actions"><button id="save" class="primary">Spara</button><span id="savemsg"></span></div>
+      <p class="muted small">XHU D2 Overlay läser aldrig spelets minne och påverkar inte spelet – den använder bara Bungies officiella API och DIM, precis som en webbläsare.</p>
+    </div>
+  </section>
+  <div id="toast" class="hidden"></div>
+  <div id="modal" class="hidden"><div id="modalbox"></div></div>
+  <div id="grip" title="Dra för att ändra storlek"></div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
