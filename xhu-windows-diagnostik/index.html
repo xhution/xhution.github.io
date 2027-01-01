@@ -1,19 +1,45 @@
 <!doctype html>
-<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>xhu-windows-diagnostik</title><meta name="description" content="Skapar en rapport om datorns hälsa."><meta name="theme-color" content="#000000"><link rel="icon" href="../logos/xhu-windows-diagnostik.png"><link rel="apple-touch-icon" href="../logos/xhu-windows-diagnostik.png">
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="XHU Windows Diagnostik: går igenom Windows och skriver en rapport om datorns hälsa, plus systeminventering och drivrutinsuppdatering.">
+<title>xhu-windows-diagnostik</title>
+<link rel="icon" href="../logos/xhu-windows-diagnostik.png"><link rel="apple-touch-icon" href="../logos/xhu-windows-diagnostik.png">
 <style>
-*{box-sizing:border-box}html{background:#000;color-scheme:dark;scroll-behavior:smooth}
-body{margin:0;color:#f6f6f6;font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{width:min(1080px,100% - 32px);margin:auto;padding:28px 0 64px}
-img{display:block}a{color:#bffb04}:focus-visible{outline:2px solid #bffb04;outline-offset:3px}
-header{display:flex;align-items:center;gap:18px}h1{margin:0;font-size:30px;line-height:1.15;letter-spacing:-.02em}
-b,strong i{color:#bffb04;font-style:normal}p{margin:0}.dim{color:#b0b0b0}
-.till{display:inline-block;padding:10px 0;margin-bottom:12px}
-.lead{font-size:20px;margin:26px 0 0;max-width:46ch}.not{margin:14px 0 0;max-width:60ch}
-figure{margin:28px 0 0}figure img{width:100%;height:auto;border:1px solid #2a2a2a;border-radius:12px}
-</style></head><body><main>
+:root{--line:#262626;--panel:#0b0b0b;--text:#f6f6f6;--dim:#a6a6a6;--lime:#bffb04}
+*{box-sizing:border-box}html{background:#000;color-scheme:dark}
+body{margin:0;color:var(--text);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+main{width:min(960px,100% - 32px);margin:auto;padding:24px 0 48px}
+header{display:flex;align-items:center;gap:14px}header img{display:block}
+h1{font-size:26px;margin:0;letter-spacing:-.02em}h1 b{color:var(--lime);font-weight:inherit}
+h2{font-size:24px;letter-spacing:-.02em;margin:36px 0 10px}
+.lead{font-size:20px;margin:28px 0 20px;max-width:50ch}
+.get{display:inline-block;background:var(--lime);color:#000;font-weight:700;font-size:18px;text-decoration:none;padding:13px 24px;border-radius:9px}
+.get:hover{background:#d4ff4d}:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.small{color:var(--dim);font-size:14px;margin:10px 0 0;max-width:70ch;overflow-wrap:anywhere}
+figure{margin:28px 0 0}figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px}
+dl{margin:0;display:grid;grid-template-columns:220px 1fr}
+dt,dd{margin:0;padding:12px 0;border-top:1px solid var(--line)}dt{font-weight:600}dd{color:var(--dim)}
+li{margin:6px 0;max-width:68ch}ul,ol{padding-left:22px;margin:0}
+code{background:#141414;border:1px solid #262626;border-radius:5px;padding:1px 5px;font-size:13px;color:#ddd}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+@media(max-width:600px){dl{grid-template-columns:1fr}dd{border:0;padding-top:0}dt{padding-bottom:2px}.get{display:block;text-align:center}.two{grid-template-columns:1fr}}
+.till{display:inline-block;padding:10px 0;margin-bottom:6px;color:var(--lime)}a{color:var(--lime)}
+</style>
+</head>
+<body><main>
 <a class="till" href="../">← Alla appar</a>
-<header><img src="../logos/xhu-windows-diagnostik.png" width="96" height="96" alt=""><h1><b>xhu-</b>windows-diagnostik</h1></header>
-<p class="lead">Går igenom Windows och skriver en rapport som du öppnar i webbläsaren.</p>
-<p class="dim not">Går inte att ladda ner här än.</p>
+<header><img src="../logos/xhu-windows-diagnostik.png" width="52" height="52" alt=""><h1><b>xhu-</b>windows-diagnostik</h1></header>
+
+<p class="lead">Går igenom Windows och skriver en rapport som du öppnar i webbläsaren. Med systeminventering och drivrutinsuppdatering.</p>
+<a class="get" href="../ladda-ner/xhu-windows-diagnostik.zip?v=2027.1" download>Ladda ner för Windows</a>
+<p class="small">Version 2027.1, 0,1 MB. Packa upp zip-filen och dubbelklicka på <code>Starta-Windows-Diagnostik.cmd</code>. Kräver Windows 10 eller 11.</p>
+<figure><img src="skarmbild.jpg" width="1200" height="640" alt="Rapporten med antal kritiska fynd, varningar och godkända kontroller" loading="lazy"><figcaption class="small">Rapporten, med exempeldata.</figcaption></figure>
+<h2>Vad den gör</h2>
+<dl><dt>Diagnostik</dt><dd>Kontrollerar diskar, minne, drivrutiner, uppdateringar, händelseloggen med mera, och sammanfattar fynden.</dd><dt>Systeminventering</dt><dd><code>systemverktyg\system_inventory.ps1</code> gör en HTML-rapport över hårdvara och program. Miljövariablernas värden visas bara om du startar med <code>-ShowEnvValues</code>.</dd><dt>Drivrutiner</dt><dd><code>systemverktyg\starta-drivrutinsuppdatering.cmd</code> uppdaterar drivrutiner via Windows Update.</dd></dl>
+<h2>Bra att veta</h2>
+<ul><li>Diagnostiken bara läser. Den ändrar ingenting.</li><li>Rapporten sparas bredvid skriptet. Den innehåller uppgifter om datorn, så dela den bara med den du litar på.</li><li>Filen är inte kodsignerad, så Windows SmartScreen kan varna. Tryck <i>Mer info → Kör ändå</i>.</li></ul>
+<p class="small">SHA-256: a01b0fe06f0cd640ea38e7d26c09a2c8acce74c9480332ec4693139881dd9792</p>
 </main></body></html>
